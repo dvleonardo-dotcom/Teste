@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Viv</title>
+<meta name="theme-color" content="#FBF8F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viv">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#FBF8F6; --card:#FFFFFF; --ink:#1C1622; --muted:#6E6475; --line:#ECE4E8; --soft:#F4EEF1;
+  --berry:#A8336C; --coral:#E9806E; --plum:#3B1E54; --sun:#FFD9A0;
+  --grad:linear-gradient(45deg,#E9806E 0%,#B83A7A 52%,#3B1E54 100%);
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+svg{display:block}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(64px + var(--bottom))}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(251,248,246,.92);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);padding:calc(10px + var(--top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent}
+.topbar.line{border-bottom-color:var(--line)}
+.topbar h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;position:relative}
+.iconbtn:active{background:var(--soft)}
+.dot{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:5px;background:var(--coral);border:2px solid var(--bg)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(251,248,246,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--bottom)}
+.tabbar .in{max-width:480px;margin:0 auto;display:flex;justify-content:space-around;height:58px;align-items:center}
+.tab{width:56px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.tab.on{color:var(--ink)}
+.tab.plus span{width:44px;height:34px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--ink)}
+.story .ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:var(--grad)}
+.story .ring.seen{background:var(--line)}
+.story .ring>div{width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg);overflow:hidden}
+.story span.n{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;letter-spacing:.02em;flex:0 0 auto}
+.post{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ph .who{flex:1;min-width:0}
+.ph .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:4px}
+.ph .pl{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media{position:relative;aspect-ratio:1/1;overflow:hidden;user-select:none;-webkit-user-select:none}
+.media .bigheart{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;opacity:0;pointer-events:none;color:#fff;filter:drop-shadow(0 4px 16px rgba(0,0,0,.3))}
+.media .bigheart.go{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}35%{transform:scale(.95)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.acts{display:flex;align-items:center;padding:6px 6px 0}
+.acts .sp{flex:1}
+.liked{color:#D9406E}
+.liked svg path{fill:#D9406E;stroke:#D9406E}
+.meta{padding:2px 14px 12px;font-size:14px}
+.meta .lk{font-weight:600}
+.meta .cap b{font-weight:600}
+.meta .more{color:var(--muted);font-size:13px;margin-top:3px}
+.pts{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--berry);background:#F8E7EF;border-radius:999px;padding:3px 9px;margin-top:6px}
+.badge{display:inline-flex;width:15px;height:15px}
+.spons{font-size:12px;color:var(--muted)}
+.cta{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;color:var(--berry)}
+.sec{padding:18px 16px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h2{margin:0;font-size:17px;font-weight:700}
+.sec a{font-size:13px;color:var(--berry);font-weight:600}
+.search{margin:4px 16px 8px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;color:var(--muted)}
+.search input{border:0;background:none;outline:none;flex:1;font-size:15px;color:var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 16px}
+.cat{border-radius:16px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;font-weight:600;font-size:12.5px;position:relative;overflow:hidden}
+.cat svg{position:absolute;top:9px;left:9px;opacity:.95}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.hscroll::-webkit-scrollbar{display:none}
+.ev{flex:0 0 78%;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.ev .top{height:150px;position:relative;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
+.ev .top .tg{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 9px}
+.ev .top h3{margin:0;font-size:19px;line-height:1.15}
+.ev .bot{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ev .bot .i{font-size:12.5px;color:var(--muted)}
+.btn{height:36px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.grad{background:var(--grad);color:#fff}
+.btn.gh{background:var(--soft);color:var(--ink)}
+.btn.ok{background:#EAF4EE;color:#1F6F4A}
+.list{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;font-size:14.5px}
+.row .t span{font-size:12.5px;color:var(--muted)}
+.thumb{width:48px;height:48px;border-radius:12px;flex:0 0 auto}
+.hero{margin:6px 16px 0;border-radius:24px;padding:20px;color:#fff;background:var(--grad);position:relative;overflow:hidden}
+.hero .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero h2{margin:6px 0 4px;font-size:24px;line-height:1.1}
+.hero p{margin:0;opacity:.9;font-size:13.5px}
+.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.28);margin-top:16px;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .6s}
+.hero .row2{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;opacity:.95}
+.week{display:flex;gap:6px;margin-top:14px}
+.week div{flex:1;height:30px;border-radius:8px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.week div.d{background:#fff;color:var(--berry)}
+.week div.t{border:2px dashed rgba(255,255,255,.8);background:none}
+.rank{width:26px;font-weight:700;color:var(--muted);text-align:center}
+.rank.g{color:var(--berry)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 10px}
+.prize{flex:0 0 150px;border-radius:18px;padding:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+.prize .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
+.prize b{font-size:13.5px;line-height:1.25}
+.prize span{font-size:12px;color:var(--muted)}
+.prof{padding:6px 16px 0}
+.prof .hd{display:flex;align-items:center;gap:18px}
+.prof .st{flex:1;display:flex;justify-content:space-around;text-align:center}
+.prof .st b{display:block;font-size:17px}
+.prof .st span{font-size:12.5px;color:var(--muted)}
+.prof .bio{margin-top:10px;font-size:14px}
+.prof .bio b{font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.scorecard{margin:16px 16px 0;border-radius:22px;background:var(--ink);color:#fff;padding:18px;display:flex;align-items:center;gap:18px}
+.scorecard .t b{font-size:15px;display:block}
+.scorecard .t span{font-size:12.5px;color:#CFC5D6}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:14px}
+.grid3 .media{aspect-ratio:1/1}
+.toggle{width:50px;height:30px;border-radius:15px;background:#DAD2D8;position:relative;transition:background .2s;flex:0 0 auto}
+.toggle i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.toggle.on{background:#34C46A}
+.toggle.on i{left:23px}
+.coupon{margin:0 16px 10px;border-radius:16px;border:1.5px dashed #E2B9CB;background:#FFF;padding:14px;display:flex;align-items:center;gap:12px}
+.coupon .t{flex:1}
+.coupon .t b{display:block;font-size:15px}
+.coupon .t span{font-size:12.5px;color:var(--muted)}
+.code{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.06em;color:var(--berry)}
+.sheetbg{position:fixed;inset:0;z-index:50;background:rgba(28,22,34,.42);opacity:0;transition:opacity .25s;pointer-events:none}
+.sheetbg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:480px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:88vh;display:flex;flex-direction:column;padding-bottom:var(--bottom)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#D8CFD5;margin:8px auto 4px}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px 16px}
+.sheet .sh h3{margin:0;font-size:17px}
+.sheet .sb{overflow-y:auto;padding:0 16px 16px}
+.acts6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.act.on{border-color:var(--berry);background:#FBEFF4;color:var(--berry)}
+.field{margin-top:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field textarea,.field input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px;outline:none;font-size:16px;resize:none}
+.field textarea:focus,.field input[type=text]:focus{border-color:var(--berry)}
+input[type=range]{width:100%;accent-color:#B83A7A}
+.dev{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:14px}
+.dev .t{flex:1;font-size:13.5px}
+.dev .t span{display:block;font-size:12px;color:var(--muted)}
+.bigbtn{width:100%;height:50px;border-radius:14px;font-weight:700;font-size:16px;margin-top:16px}
+.cm{display:flex;gap:10px;padding:8px 0}
+.cm .t{font-size:14px;flex:1}
+.cm .t span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.cmin{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 16px}
+.cmin input{flex:1;border:1.5px solid var(--line);border-radius:22px;padding:10px 14px;outline:none;background:var(--card);font-size:16px}
+.cmin button{color:var(--berry);font-weight:700}
+.toast{position:fixed;left:50%;top:calc(12px + var(--top));z-index:80;transform:translate(-50%,-140%);background:var(--ink);color:#fff;border-radius:16px;padding:11px 16px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(28,22,34,.25);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:92vw}
+.toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:90;pointer-events:none;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.welcome{position:fixed;inset:0;z-index:100;background:var(--grad);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40px + var(--top)) 28px calc(28px + var(--bottom))}
+.welcome .lg{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:12vh;animation:rise .9s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.welcome h1{margin:0;font-size:30px;text-align:center;line-height:1.15;font-weight:700}
+.welcome p{margin:0;text-align:center;opacity:.9}
+.welcome input{width:100%;height:52px;border-radius:14px;border:0;padding:0 16px;font-size:17px;color:var(--ink);outline:none;background:rgba(255,255,255,.95)}
+.welcome button{width:100%;height:52px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;margin-top:10px}
+.empty{padding:40px 24px;text-align:center;color:var(--muted)}
+.fadein{animation:rise .35s ease-out both}
+.newpost{animation:newp .6s ease-out both}
+@keyframes newp{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.small{font-size:12.5px;color:var(--muted)}
+.link{color:var(--berry);font-weight:600}
+.pad{padding:0 16px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;font-size:13.5px;min-height:58px}
+.mi .ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+.banner{margin:0 16px 12px;border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left;width:calc(100% - 32px)}
+.banner .t{flex:1}
+.banner .t b{display:block;font-size:15.5px}
+.banner .t span{font-size:13px;opacity:.85}
+.bub{max-width:84%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.42;white-space:pre-line}
+.bub.me{background:var(--ink);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.bub.ai{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.chat{display:flex;flex-direction:column;gap:10px;padding:12px 16px 8px}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding:6px 16px;scrollbar-width:none}
+.sugs::-webkit-scrollbar{display:none}
+.sugs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.chatin{position:sticky;bottom:calc(58px + var(--bottom));background:var(--bg);display:flex;gap:8px;padding:8px 16px 10px;border-top:1px solid var(--line)}
+.chatin input{flex:1;border:1.5px solid var(--line);border-radius:22px;padding:10px 14px;outline:none;background:var(--card);font-size:16px}
+.chatin button{width:44px;height:44px;border-radius:22px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:4px;background:#B9AEBE;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.retro{position:fixed;inset:0;z-index:95;color:#fff;display:flex;flex-direction:column;padding:calc(12px + var(--top)) 18px calc(24px + var(--bottom));transition:background .5s}
+.retro .bars{display:flex;gap:4px}
+.retro .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.retro .bars i b{display:block;height:100%;background:#fff;width:0}
+.retro .bars i.done b{width:100%}
+.retro .bars i.cur b{animation:fillb 5s linear forwards}
+@keyframes fillb{to{width:100%}}
+.retro .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.retro .kk{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.retro .num{font-size:84px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.retro .txt{font-size:22px;font-weight:600;line-height:1.25}
+.retro .sub{font-size:15px;opacity:.85}
+.mapbox{margin:4px 16px;border-radius:20px;overflow:hidden;border:1px solid var(--line);position:relative;background:#EFE9EC}
+.pinb{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pinb span{background:var(--ink);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;white-space:nowrap;margin-bottom:3px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.slots button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:600;font-size:14px}
+.slots button.on{border-color:var(--berry);background:#FBEFF4;color:var(--berry)}
+.slots button[disabled]{opacity:.4;text-decoration:line-through}
+.scan{position:relative;aspect-ratio:1/1;border-radius:22px;background:#1C1622;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.scan .fr{width:62%;aspect-ratio:1/1;border:3px solid rgba(255,255,255,.85);border-radius:22px;position:relative}
+.scan .ln{position:absolute;left:8%;right:8%;height:3px;background:#E9806E;box-shadow:0 0 18px #E9806E;animation:scanl 1.4s ease-in-out infinite alternate;top:10%}
+@keyframes scanl{to{top:88%}}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:22px;letter-spacing:-.01em}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.prod .im{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:#fff}
+.prod .t{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prod .t b{font-size:13.5px;line-height:1.25}
+.prod .t span{font-size:12.5px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px}
+.plan{margin:8px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);padding:16px}
+.plan.hi{border-color:var(--berry);box-shadow:0 8px 24px rgba(168,51,108,.12)}
+.plan ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+.plan li{margin:5px 0}
+.note{margin:14px 16px;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar" id="topbar"></header>
+  <main id="view"></main>
+</div>
+<nav class="tabbar" aria-label="Navegação principal"><div class="in" id="tabs"></div></nav>
+<div class="sheetbg" id="sheetbg"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sh"><h3 id="sheettitle"></h3><button class="iconbtn" id="sheetclose" aria-label="Fechar"></button></div><div class="sb" id="sheetbody"></div><div id="sheetfoot"></div></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- util ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(id){return document.getElementById(id)}
+var store={get:function(k){try{return JSON.parse(localStorage.getItem('viv_'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('viv_'+k,JSON.stringify(v))}catch(e){}},clear:function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('viv_')===0)localStorage.removeItem(k)})}catch(e){}}};
+function fmt(n){return n.toLocaleString('pt-BR')}
+
+/* ---------- icons ---------- */
+var I={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+compass:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+heart:'<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>',
+chat:'<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.3A8.5 8.5 0 1 1 20.5 12z"/>',
+send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+save:'<path d="M6 3h12v18l-6-4.5L6 21z"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+dm:'<path d="M4 5h16v11H8l-4 4z"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+watch:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/>',
+ring:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
+pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+gift:'<rect x="3.5" y="8" width="17" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>',
+check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+fire:'<path d="M12 21c4 0 7-2.8 7-6.8 0-3.7-2.6-6-4.3-8.2-.5 2-1.6 3.2-2.7 3.6C12 6.4 10.6 4.2 8.6 3c.3 3.4-3.6 6-3.6 11.2C5 18.2 8 21 12 21z"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+run:'<circle cx="14" cy="4.5" r="1.8"/><path d="m6 20 3.5-5 3 2.5V22M9.5 15l1.5-6 4 2 2.5 3M11 9 7.5 10.5 6 13.5"/>',
+lotus:'<path d="M12 19c-4 0-8-2-9-5 3 0 5 1 6.5 2.5M12 19c4 0 8-2 9-5-3 0-5 1-6.5 2.5M12 19c-2.5-2-3.5-5-3.5-8S10 5.5 12 4c2 1.5 3.5 4 3.5 7s-1 6-3.5 8z"/>',
+dumbbell:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
+wave:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M4 11c1-4 4-6 8-6"/>',
+flag:'<path d="M6 21V3l11 4-11 4"/><path d="M3 21h8"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/>',
+fist:'<path d="M7 11V7.5a1.5 1.5 0 0 1 3 0V11M10 10V6.5a1.5 1.5 0 0 1 3 0V10M13 10V7a1.5 1.5 0 0 1 3 0v4M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a5 5 0 0 1-5-5v-3l1-2"/>',
+bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16 9.5 9h6L18 16M9.5 9 12 16h3M14 6h3"/>',
+tennis:'<circle cx="12" cy="12" r="8.5"/><path d="M5.5 6.5c3 2.5 3 8.5 0 11M18.5 6.5c-3 2.5-3 8.5 0 11"/>',
+car:'<path d="M3 15v-3l2.5-5h13L21 12v3"/><rect x="2.5" y="12" width="19" height="5" rx="1.5"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
+med:'<rect x="3.5" y="6" width="17" height="14" rx="2.5"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+chev:'<path d="m15 18-6-6 6-6"/>',
+right:'<path d="m9 6 6 6-6 6"/>',
+qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/>',
+bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+plane:'<path d="M2 16 22 8l-6 13-3-6z"/><path d="m13 15 9-7"/>',
+building:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+bot:'<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 12.5h.01M15 12.5h.01M9.5 16h5"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+hand:'<path d="M12 21c-4 0-7-2.5-7-6.5V9a1.5 1.5 0 0 1 3 0v3V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8.5c0 4-3 6.5-7 6.5z"/>'
+};
+function ic(n,s,w){s=s||24;w=w||1.8;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
+var VERIF='<svg class="badge" viewBox="0 0 24 24" aria-label="Verificado" role="img"><path fill="#B83A7A" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function logo(h,color){color=color||'currentColor';var w=Math.round(h*1.9);return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 76 40" role="img" aria-label="Viv"><g fill="none" stroke="'+color+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l9 23 9-23"/><path d="M38 18v18"/><path d="M53 13l9 23 9-23"/></g><circle cx="38" cy="6.5" r="4.6" fill="#E9806E"/></svg>'}
+function appIcon(s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="ag'+s+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E9806E"/><stop offset=".52" stop-color="#B83A7A"/><stop offset="1" stop-color="#3B1E54"/></linearGradient></defs><rect width="200" height="200" rx="46" fill="url(#ag'+s+')"/><g fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M38 84 L58 142 L78 84"/><path d="M100 96 L100 142"/><path d="M122 84 L142 142 L162 84"/></g><circle cx="100" cy="64" r="12" fill="#FFD9A0"/></svg>'}
+
+/* ---------- people ---------- */
+var AVG=[['#E9806E','#B83A7A'],['#6B4BC9','#B83A7A'],['#F2A65A','#E9806E'],['#2F7D6D','#1F4E5F'],['#C04D8E','#6B4BC9'],['#3B6FB6','#2C3E7A'],['#E58FA8','#B85A7F'],['#3F7F4F','#1F5B3A'],['#2E9CB8','#22627E'],['#7A3E9D','#3B1E54'],['#1C1622','#4A2E5E'],['#8C6B4F','#4F3A2A']];
+var U={
+ ana:{n:'Ana Lima',h:'analima',c:0,r:'Capitã · Time Corrida SP'},
+ rafa:{n:'Rafael Costa',h:'rafacosta',c:5},
+ bia:{n:'Bia Martins',h:'biamartins.yoga',c:2,v:1,r:'Professora de yoga'},
+ paulo:{n:'Dr. Paulo Mendes',h:'drpaulomendes',c:3,v:1,r:'Nutrólogo'},
+ lia:{n:'Dra. Lia Couto',h:'dralia.esporte',c:6,v:1,r:'Medicina esportiva'},
+ julia:{n:'Júlia Ramos',h:'juramos',c:4},
+ pedro:{n:'Pedro Alves',h:'pedroalves.run',c:1},
+ carol:{n:'Carol Duarte',h:'caroldpilates',c:6,v:1,r:'Pilates'},
+ lucas:{n:'Lucas Prado',h:'lucasprado.golf',c:7},
+ fe:{n:'Fernanda Souza',h:'fesouza.surf',c:8},
+ thiago:{n:'Thiago Reis',h:'thiagobjj',c:9},
+ nina:{n:'Nina Sato',h:'ninasato',c:0},
+ gui:{n:'Guilherme Vaz',h:'guivaz.kart',c:11},
+ pulse:{n:'Pulse Nutrition',h:'pulsenutrition',c:10,v:1,b:1,r:'Marca parceira'},
+ atlas:{n:'Atlas Wear',h:'atlaswear',c:11,v:1,b:1,r:'Marca parceira'}
+};
+function initials(n){var p=String(n).replace(/^(Dr|Dra)\.\s*/,'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')}
+function av(u,s){var g=AVG[u.c%AVG.length];var fs=Math.round(s*.38);if(u.b){return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px;border-radius:'+Math.round(s*.3)+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}
+
+/* ---------- activity media ---------- */
+var ACT={
+ run:{t:'Corrida',ic:'run',g:['#2A1F36','#4A2E5E'],u:'km'},
+ yoga:{t:'Yoga',ic:'lotus',g:['#F6C9A8','#E9806E'],u:'min'},
+ gym:{t:'Academia',ic:'dumbbell',g:['#1C1622','#3B1E54'],u:'min'},
+ surf:{t:'Surf',ic:'wave',g:['#2E9CB8','#22627E'],u:'min'},
+ golf:{t:'Golfe',ic:'flag',g:['#3F7F4F','#1F5B3A'],u:'min'},
+ sleep:{t:'Sono',ic:'moon',g:['#3B2A6B','#1C1622'],u:'h'},
+ meal:{t:'Alimentação',ic:'leaf',g:['#F4EAD9','#EAD7BF'],u:''},
+ fight:{t:'Jiu-jítsu',ic:'fist',g:['#7A3E9D','#3B1E54'],u:'min'},
+ pilates:{t:'Pilates',ic:'spark',g:['#E58FA8','#B85A7F'],u:'min'},
+ bike:{t:'Bike',ic:'bike',g:['#E9806E','#B83A7A'],u:'km'},
+ tennis:{t:'Tênis',ic:'tennis',g:['#D9A441','#B9771F'],u:'min'}
+};
+function route(seed){var pts=[],cx=200,cy=210,r=110;for(var i=0;i<=24;i++){var a=i/24*Math.PI*2;var k=1+.22*Math.sin(a*3+seed)+.12*Math.cos(a*5+seed*2);pts.push([cx+Math.cos(a)*r*k*1.15,cy+Math.sin(a)*r*k*.8])}return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L')}
+function media(p){
+ var a=ACT[p.a]||ACT.gym;var dark=!(p.a==='meal'||p.a==='yoga');var fg=dark?'#fff':'#1C1622';var sub=dark?'rgba(255,255,255,.72)':'rgba(28,22,34,.65)';
+ var deco='';
+ if(p.a==='run'||p.a==='bike'){deco='<svg viewBox="0 0 400 400" width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true"><g stroke="rgba(255,255,255,.07)" stroke-width="1">'+[60,120,180,240,300,360].map(function(x){return '<path d="M'+x+' 0V400M0 '+x+'H400"/>'}).join('')+'</g><path d="'+route(p.seed||1)+'" fill="none" stroke="#E9806E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle r="9" fill="#FFD9A0" cx="'+route(p.seed||1).split(' ')[0].slice(1)+'" cy="'+route(p.seed||1).split(' ')[1]+'"/></svg>'}
+ else if(p.a==='sleep'){deco='<svg viewBox="0 0 400 400" width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true"><circle cx="200" cy="185" r="105" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="22"/><circle cx="200" cy="185" r="105" fill="none" stroke="#FFD9A0" stroke-width="22" stroke-linecap="round" stroke-dasharray="'+(660*(p.pct||.9)).toFixed(0)+' 700" transform="rotate(-90 200 185)"/><text x="200" y="182" text-anchor="middle" font-size="54" font-weight="700" fill="#fff" font-family="-apple-system,Inter,sans-serif">'+esc(p.big)+'</text><text x="200" y="214" text-anchor="middle" font-size="17" fill="rgba(255,255,255,.7)" font-family="-apple-system,Inter,sans-serif">recuperação '+Math.round((p.pct||.9)*100)+'%</text></svg>'}
+ else if(p.a==='surf'){deco='<svg viewBox="0 0 400 400" width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true">'+[150,190,230].map(function(y,i){return '<path d="M0 '+y+' C60 '+(y-30)+' 100 '+(y+30)+' 160 '+y+' S260 '+(y-30)+' 320 '+y+' S380 '+(y+20)+' 400 '+y+'" fill="none" stroke="rgba(255,255,255,'+(.35-i*.09)+')" stroke-width="10" stroke-linecap="round"/>'}).join('')+'</svg>'}
+ else if(p.a==='golf'){deco='<svg viewBox="0 0 400 400" width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true"><ellipse cx="250" cy="240" rx="150" ry="60" fill="rgba(255,255,255,.08)"/><path d="M250 240V110l60 22-60 22" fill="none" stroke="#FFD9A0" stroke-width="6" stroke-linejoin="round"/><circle cx="250" cy="240" r="6" fill="#fff"/></svg>'}
+ else if(p.a==='meal'){deco='<div style="position:absolute;left:22px;right:22px;top:110px;display:flex;flex-direction:column;gap:12px">'+(p.mac||[]).map(function(m){return '<div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#1C1622"><span>'+esc(m[0])+'</span><span>'+esc(m[1])+'</span></div><div style="height:9px;border-radius:5px;background:rgba(28,22,34,.08);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:'+m[2]+'%;border-radius:5px;background:'+m[3]+'"></i></div></div>'}).join('')+'</div>'}
+ else if(p.a==='tip'){
+   return '<div style="position:absolute;inset:0;background:#1C1622;color:#fff;padding:26px 24px;display:flex;flex-direction:column;gap:14px"><div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#E9806E">Dica do especialista</div><div style="font-size:25px;font-weight:700;line-height:1.15">'+esc(p.title)+'</div>'+(p.items||[]).map(function(t,i){return '<div style="display:flex;gap:12px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:14px;background:linear-gradient(45deg,#E9806E,#B83A7A);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:0 0 auto">'+(i+1)+'</div><div style="font-size:15.5px;line-height:1.35;padding-top:3px;color:#EFE7F0">'+esc(t)+'</div></div>'}).join('')+'</div>'}
+ else if(p.a==='promo'){
+   return '<div style="position:absolute;inset:0;background:linear-gradient(45deg,#E9806E 0%,#B83A7A 52%,#3B1E54 100%);color:#fff;padding:26px 24px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85">'+esc(p.k)+'</div><div><div style="font-size:30px;font-weight:800;line-height:1.08;letter-spacing:-.01em">'+esc(p.title)+'</div><div style="font-size:15px;margin-top:10px;opacity:.92">'+esc(p.sub)+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(p.chips||[]).map(function(c){return '<span style="background:rgba(255,255,255,.2);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600">'+esc(c)+'</span>'}).join('')+'</div></div>'}
+ else {deco='<div style="position:absolute;right:-30px;bottom:-30px;opacity:.14;color:'+fg+'">'+ic(a.ic,260,1.2)+'</div>'}
+ var stats=(p.stats||[]).map(function(s){return '<div><div style="font-size:24px;font-weight:700;letter-spacing:-.01em">'+esc(s[0])+'</div><div style="font-size:11.5px;color:'+sub+';text-transform:uppercase;letter-spacing:.06em;font-weight:600">'+esc(s[1])+'</div></div>'}).join('');
+ return '<div style="position:absolute;inset:0;background:linear-gradient(150deg,'+a.g[0]+','+a.g[1]+');color:'+fg+'">'+deco+'<div style="position:absolute;left:20px;top:18px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px"><span style="width:34px;height:34px;border-radius:11px;background:'+(dark?'rgba(255,255,255,.14)':'rgba(28,22,34,.08)')+';display:flex;align-items:center;justify-content:center">'+ic(a.ic,20,2)+'</span>'+esc(p.title||a.t)+'</div>'+(p.src?'<div style="position:absolute;right:16px;top:20px;font-size:11.5px;font-weight:600;color:'+sub+';display:flex;align-items:center;gap:4px">'+ic(p.src==='Oura'?'ring':'watch',14,2)+esc(p.src)+'</div>':'')+'<div style="position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:22px">'+stats+'</div></div>';
+}
+
+/* ---------- seed data ---------- */
+var SEED=[
+ {id:'p1',u:'ana',a:'run',seed:1.3,title:'Corrida de domingo',stats:[['10,2','km'],["5'08\"",'ritmo/km'],['52:14','tempo']],src:'Apple Watch',pl:'Parque do Povo · Itaim',t:'25 min',lk:128,cm:14,cap:'Dia 12 do Desafio Viv. Time Corrida SP não para! Quem vem amanhã às 6h?',pts:60},
+ {id:'p2',u:'bia',a:'yoga',title:'Yoga ao nascer do sol',stats:[['60','min'],['142','kcal'],['Leve','intensidade']],pl:'Estúdio Prana · Jardins',t:'1 h',lk:342,cm:27,cap:'Turma das 6h30 lotada hoje. Respira, alonga, agradece.',pts:40},
+ {id:'p3',u:'pulse',a:'promo',spons:1,k:'Desafio Viv 30 dias · 300 vagas',title:'Complete 30 dias e ganhe um pote de proteína',sub:'Check-in diário, times com capitães e prêmios toda semana.',chips:['Prêmios semanais','Lives com especialistas','Times'],lk:1204,cm:96,cap:'Estamos juntos no primeiro Desafio Viv. Vagas limitadas.',cta:'Participar do desafio'},
+ {id:'p4',u:'paulo',a:'tip',title:'3 regras do pós-treino',items:['Proteína nas 2 horas seguintes ao treino','Carboidrato de qualidade para repor a energia','Água: meio litro para cada hora de treino'],pl:'Nutrologia esportiva',t:'2 h',lk:891,cm:63,cap:'Salva esse post para lembrar depois do treino. Dúvidas? Responda aqui que eu leio.',pts:0},
+ {id:'p5',u:'lucas',a:'golf',title:'Golfe · 18 buracos',stats:[['84','tacadas'],['6,8','km'],['4h10','tempo']],src:'Garmin',pl:'Clube de golfe · Santo Amaro',t:'3 h',lk:76,cm:8,cap:'Melhor volta do ano. O treino funcional está fazendo diferença no swing.',pts:50},
+ {id:'p6',u:'julia',a:'meal',title:'Pós-treino',mac:[['Proteína','32 g',80,'#B83A7A'],['Carboidrato','45 g',60,'#E9806E'],['Gordura boa','12 g',35,'#3F7F4F'],['Água','750 ml',75,'#2E9CB8']],pl:'Casa',t:'4 h',lk:65,cm:5,cap:'Bowl de frango, quinoa e abacate. Receita nos comentários.',pts:20},
+ {id:'p7',u:'fe',a:'surf',title:'Surf na piscina de ondas',stats:[['46','ondas'],['1h20','tempo'],['38 km/h','máxima']],src:'Apple Watch',pl:'Piscina de ondas · São Paulo',t:'5 h',lk:410,cm:33,cap:'Sessão perfeita. Quem topa a aula experimental no Viv Day?',pts:60},
+ {id:'p8',u:'pedro',a:'sleep',title:'Noite de sono',big:'8h12',pct:.92,stats:[],src:'Oura',pl:'Recuperação',t:'7 h',lk:54,cm:4,cap:'Dormir bem também é treino. 5 noites seguidas acima de 7h.',pts:30},
+ {id:'p9',u:'thiago',a:'fight',title:'Jiu-jítsu',stats:[['1h30','treino'],['6','rolas'],['Alta','intensidade']],pl:'Academia de lutas · Pinheiros',t:'8 h',lk:97,cm:11,cap:'Treino pesado hoje. Faixa roxa chegando.',pts:50},
+ {id:'p10',u:'carol',a:'pilates',title:'Pilates reformer',stats:[['55','min'],['210','kcal'],['Core','foco']],pl:'Studio Equilíbrio · Vila Olímpia',t:'9 h',lk:188,cm:19,cap:'Aula nova de core às terças e quintas. Alunas Viv têm 10% de desconto.',pts:40}
+];
+var COMMENTS={def:[['ana','Que demais! Bora junto amanhã?'],['rafa','Inspiração total'],['julia','Salvei aqui']],p4:[['julia','Doutor, whey ou comida de verdade?'],['paulo','Os dois funcionam. Comida de verdade primeiro, o suplemento ajuda a completar.'],['pedro','Salvo!']]};
+
+/* ---------- state ---------- */
+var S=store.get('state')||null;
+function fresh(name){var h=String(name||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')||'voce';return {me:{n:name,h:h,c:Math.floor(Math.random()*10)},mine:[],liked:{},saved:{},extraCm:{},points:1240,day:12,doneToday:false,joined:{c30:true},devices:{watch:true,garmin:false,oura:false},redeemed:{},follow:{},notifs:3}}
+function save(){store.set('state',S)}
+var tab='home';
+
+/* ---------- rendering ---------- */
+function posts(){return S.mine.concat(SEED)}
+function userOf(p){return p.u==='me'?S.me:U[p.u]}
+function postHTML(p,isNew){
+ var u=userOf(p);var liked=!!S.liked[p.id];var lk=(p.lk||0)+(liked?1:0);var cm=(p.cm||0)+((S.extraCm[p.id]||[]).length);
+ var head='<div class="ph"'+(u.b?' data-act="brand" data-u="'+p.u+'" style="cursor:pointer"':'')+'>'+av(u,36)+'<div class="who"><div class="nm">'+esc(u.n)+(u.v?VERIF:'')+'</div><div class="pl">'+(p.spons?'<span class="spons">Patrocinado</span>':esc(p.pl||''))+'</div></div><button class="iconbtn" data-act="more" data-id="'+p.id+'" aria-label="Mais opções">'+ic('more',22)+'</button></div>';
+ var m='<div class="media" data-dbl="'+p.id+'">'+media(p)+'<div class="bigheart" id="bh-'+p.id+'"><svg viewBox="0 0 24 24" width="96" height="96"><path fill="#fff" d="'+I.heart.match(/d="([^"]+)"/)[1]+'"/></svg></div></div>';
+ var cta=p.cta?'<button class="cta" data-act="join" data-id="c30" style="width:100%"><span>'+esc(p.cta)+'</span>'+ic('send',18,2)+'</button>':'';
+ var acts='<div class="acts"><button class="iconbtn'+(liked?' liked':'')+'" data-act="like" data-id="'+p.id+'" aria-label="Curtir" aria-pressed="'+liked+'">'+ic('heart',26)+'</button><button class="iconbtn" data-act="comments" data-id="'+p.id+'" aria-label="Comentar">'+ic('chat',25)+'</button><button class="iconbtn" data-act="share" aria-label="Compartilhar">'+ic('send',24)+'</button><span class="sp"></span><button class="iconbtn" data-act="save" data-id="'+p.id+'" aria-label="Salvar" aria-pressed="'+(!!S.saved[p.id])+'">'+(S.saved[p.id]?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="'+I.save.match(/d="([^"]+)"/)[1]+'" fill="#1C1622" stroke="#1C1622" stroke-width="1.8" stroke-linejoin="round"/></svg>':ic('save',24))+'</button></div>';
+ var meta='<div class="meta"><div class="lk" id="lk-'+p.id+'">'+fmt(lk)+' curtidas</div><div class="cap"><b>'+esc(u.h)+'</b> '+esc(p.cap||'')+'</div>'+(cm?'<button class="more" data-act="comments" data-id="'+p.id+'">Ver todos os '+cm+' comentários</button>':'')+'<div class="more">'+esc(p.t||'agora')+'</div>'+(p.pts?'<span class="pts">'+ic('spark',13,2.4)+'+'+p.pts+' pontos Viv</span>':'')+'</div>';
+ return '<article class="post'+(isNew?' newpost':'')+'">'+head+m+cta+acts+meta+'</article>';
+}
+function topbar(){
+ var t=$('topbar');t.className='topbar'+(tab==='home'&&!sub?'':' line');
+ if(sub){t.innerHTML='<button class="iconbtn" data-act="back" aria-label="Voltar">'+ic('chev',26,2.2)+'</button><h1 style="font-size:17px;text-align:center;flex:1">'+esc(SUBT[sub.n]||'')+'</h1><span style="width:44px"></span>';return}
+ if(tab==='home'){t.innerHTML='<div style="display:flex;align-items:center;gap:8px;color:#1C1622">'+logo(26)+'</div><div style="display:flex"><button class="iconbtn" data-act="notifs" aria-label="Notificações">'+ic('bell',25)+(S.notifs?'<span class="dot"></span>':'')+'</button><button class="iconbtn" data-act="dms" aria-label="Mensagens">'+ic('dm',24)+'</button></div>'}
+ else if(tab==='explore'){t.innerHTML='<h1>Explorar</h1><button class="iconbtn" data-act="notifs" aria-label="Notificações">'+ic('bell',25)+(S.notifs?'<span class="dot"></span>':'')+'</button>'}
+ else if(tab==='challenges'){t.innerHTML='<h1>Desafios</h1><span class="chip">'+ic('spark',14,2.2)+fmt(S.points)+' pts</span>'}
+ else if(tab==='profile'){t.innerHTML='<h1>'+esc(S.me.h)+'</h1><button class="iconbtn" data-act="settings" aria-label="Configurações">'+ic('gear',24)+'</button>'}
+}
+function tabs(){var T=[['home','home','Início'],['explore','compass','Explorar'],['plus','plus','Novo check-in'],['challenges','trophy','Desafios'],['profile','user','Perfil']];$('tabs').innerHTML=T.map(function(x){if(x[0]==='plus')return '<button class="tab plus" data-act="checkin" aria-label="'+x[2]+'"><span>'+ic('plus',22,2.4)+'</span></button>';var on=tab===x[0];return '<button class="tab'+(on?' on':'')+'" data-tab="'+x[0]+'" aria-label="'+x[2]+'" aria-current="'+(on?'page':'false')+'">'+(x[0]==='profile'?'<div style="border-radius:50%;padding:1.5px;'+(on?'border:2px solid #1C1622':'')+'">'+av(S.me,on?24:27)+'</div>':ic(x[1],27,on?2.3:1.8))+'</button>'}).join('')}
+
+function vHome(){
+ var st=[['me','Seu story'],['ana'],['bia'],['grp','Corrida SP'],['fe'],['paulo'],['lucas'],['carol'],['thiago'],['grp2','Yoga Jardins']];
+ var s='<div class="stories">'+st.map(function(x,i){if(x[0]==='me')return '<button class="story" data-act="checkin"><div class="ring seen" style="position:relative"><div>'+av(S.me,56)+'</div><span style="position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:11px;background:#B83A7A;color:#fff;border:2.5px solid #FBF8F6;display:flex;align-items:center;justify-content:center">'+ic('plus',12,3)+'</span></div><span class="n">'+x[1]+'</span></button>';if(x[0]==='grp'||x[0]==='grp2'){var g=x[0]==='grp'?{n:'Corrida SP',c:0,b:1}:{n:'Yoga Jardins',c:2,b:1};return '<button class="story" data-act="tribe" data-name="'+esc(x[1])+'"><div class="ring"><div style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,'+AVG[g.c][0]+','+AVG[g.c][1]+');color:#fff">'+ic(x[0]==='grp'?'run':'lotus',28,2)+'</div></div><span class="n">'+x[1]+'</span></button>'}var u=U[x[0]];return '<button class="story" data-act="story" data-u="'+x[0]+'"><div class="ring'+(i>6?' seen':'')+'"><div>'+av(u,56)+'</div></div><span class="n">'+esc(u.h)+'</span></button>'}).join('')+'</div>';
+ var first=esc(S.me.n.split(' ')[0]);
+ s+='<button class="banner" data-go="retro" style="background:linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54);color:#fff">'+ic('spark',30,1.8)+'<div class="t"><b>Sua Retrospectiva 2026 chegou</b><span>Veja seu ano no Viv e compartilhe</span></div>'+ic('right',20,2.2)+'</button>';
+ s+='<button class="banner" data-go="assist" style="background:#fff;border:1px solid var(--line)"><span style="width:44px;height:44px;border-radius:14px;background:#1C1622;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+ic('bot',24,2)+'</span><div class="t"><b>Bom dia, '+first+'</b><span style="color:#6E6475">Recuperação 84%. Hoje: 30 min de corrida leve.</span></div>'+ic('right',20,2.2)+'</button>';
+ var feed=posts().map(function(p){return postHTML(p,p.id===window.__newId)}).join('');window.__newId=null;
+ return s+feed+'<div class="empty small">Você está em dia. Que tal um check-in?</div>';
+}
+function vExplore(){
+ var cats=[['Corrida','run',0],['Yoga','lotus',2],['Academia','dumbbell',10],['Surf','wave',8],['Golfe','flag',7],['Lutas','fist',9],['Pilates','spark',6],['Bike','bike',4],['Tênis','tennis',11],['Automobilismo','car',5],['Nutrição','leaf',3],['Saúde','med',1]];
+ var h='<label class="search">'+ic('compass',18,2)+'<input type="text" placeholder="Buscar pessoas, tribos, lugares" aria-label="Buscar" id="q"></label>';
+ h+='<div class="cats" id="cats">'+cats.map(function(c){var g=AVG[c[2]];return '<button class="cat" data-act="cat" data-name="'+c[0]+'" style="background:linear-gradient(150deg,'+g[0]+','+g[1]+')">'+ic(c[1],24,2)+'<span>'+c[0]+'</span></button>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Eventos em destaque</h2><a>Ver todos</a></div><div class="hscroll">'+EVENTS.map(function(e,i){var on=S.follow['ev'+i];return '<div class="ev"><div class="top" style="background:'+e.bg+'"><span class="tg">'+esc(e.tag)+'</span><h3>'+esc(e.t)+'</h3><div style="font-size:12.5px;opacity:.9;margin-top:4px">'+esc(e.d)+'</div></div><div class="bot"><div class="i">'+ic('pin',13,2).replace('<svg','<svg style="display:inline;vertical-align:-2px"')+' '+esc(e.p)+'<br>'+esc(e.n)+'</div><button class="btn '+(on?'ok':'pri')+'" data-act="event" data-i="'+i+'">'+(on?'Confirmado':esc(e.b))+'</button></div></div>'}).join('')+'</div>';
+ h+='<div class="menu" style="margin-top:14px">'+mi('tribes','users','Tribos e clubes',0)+mi('map','map','Mapa Lugares Viv',7)+mi('trips','plane','Viv Viagens',8)+mi('shop','bag','Loja Viv',10)+mi('company','building','Viv Empresas',5)+mi('report','chart','Relatório Viv',9)+'</div>';
+ h+=sec('Lugares Viv perto de você','Mapa','map')+'<div class="list">'+PL.slice(0,4).map(function(p,i){return '<button class="row" style="width:100%;text-align:left" data-act="place" data-i="'+i+'"><div class="thumb" style="background:linear-gradient(135deg,'+AVG[p.c][0]+','+AVG[p.c][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(p.ic,22,2)+'</div><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(p.d)+'</span></div><span class="btn gh" style="height:32px;padding:0 12px;font-size:13px">Reservar</span></button>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Especialistas</h2><a>Ver todos</a></div><div class="list">'+['paulo','lia','bia','carol'].map(function(k){var u=U[k];var on=S.follow['sp'+k];return '<div class="row">'+av(u,48)+'<div class="t"><b style="display:flex;align-items:center;gap:4px">'+esc(u.n)+VERIF+'</b><span>'+esc(u.r)+'</span></div><button class="btn '+(on?'ok':'gh')+'" data-act="book" data-u="'+k+'">'+(on?'Pedido enviado':'Agendar')+'</button></div>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Marcas parceiras</h2></div><div class="list">'+['pulse','atlas'].map(function(k){var u=U[k];var on=S.follow['br'+k];return '<div class="row"><button data-act="brand" data-u="'+k+'" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left;min-width:0">'+av(u,48)+'<div class="t"><b style="display:flex;align-items:center;gap:4px">'+esc(u.n)+VERIF+'</b><span>'+(k==='pulse'?'Suplementos · 3 cupons ativos':'Roupas · coleção Viv em breve')+'</span></div></button><button class="btn '+(on?'gh':'pri')+'" data-act="followb" data-u="'+k+'">'+(on?'Seguindo':'Seguir')+'</button></div>'}).join('')+'</div><div style="height:16px"></div>';
+ return h;
+}
+var EVENTS=[
+ {tag:'Lançamento',t:'Viv Day · Manhã de lançamento',d:'Sáb · 7h às 11h · só para convidados',p:'Piscina de ondas · SP',n:'214 confirmados',b:'Confirmar',bg:'linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54)'},
+ {tag:'Corrida',t:'Viv Run 10K',d:'Dom · 6h30 · largada coletiva',p:'Parque do Povo · Itaim',n:'480 inscritos',b:'Inscrever',bg:'linear-gradient(150deg,#2A1F36,#4A2E5E)'},
+ {tag:'Retiro',t:'Retiro de yoga na serra',d:'3 dias · tudo incluído',p:'Serra da Mantiqueira',n:'12 vagas restantes',b:'Reservar',bg:'linear-gradient(150deg,#3F7F4F,#1F5B3A)'},
+ {tag:'Automobilismo',t:'Kart Viv · Bateria de pilotos',d:'Qui · 20h · com piloto convidado',p:'Kartódromo · Zona Sul',n:'36 vagas',b:'Participar',bg:'linear-gradient(150deg,#1C1622,#7A3E9D)'}
+];
+var PLACES=[{n:'Estúdio Prana',d:'Yoga · Jardins · 1,2 km',ic:'lotus',c:2},{n:'Studio Equilíbrio',d:'Pilates · Vila Olímpia · 2,0 km',ic:'spark',c:6},{n:'Verde Cozinha Viva',d:'Restaurante saudável · Itaim · 0,8 km',ic:'leaf',c:7},{n:'Arena Fight Club',d:'Lutas · Pinheiros · 3,4 km',ic:'fist',c:9}];
+function vChallenges(){
+ var pct=Math.round(S.day/30*100);
+ var wk='';for(var d=0;d<7;d++){var dayN=S.day-((S.doneToday?6:5)-d);var cls=d<6?'d':'t';if(!S.doneToday&&d===6)cls='t';if(S.doneToday&&d===6)cls='d';wk+='<div class="'+cls+'">'+(cls==='d'?ic('check',14,3):dayN)+'</div>'}
+ var h='<div class="hero fadein"><div class="k">Desafio Viv 30 dias · Time Corrida SP</div><h2>Dia '+S.day+' de 30</h2><p>'+(S.doneToday?'Check-in de hoje feito. Volte amanhã!':'Falta o check-in de hoje. Bora?')+'</p><div class="prog"><i style="width:'+pct+'%"></i></div><div class="row2"><span>'+pct+'% concluído</span><span>'+fmt(S.points)+' pontos</span></div><div class="week">'+wk+'</div>'+(S.doneToday?'':'<button class="btn" data-act="checkin" style="margin-top:14px;background:#fff;color:#A8336C;width:100%;height:44px">Fazer check-in de hoje</button>')+'</div>';
+ var meals=12480+S.mine.filter(function(p){return p.a==='run'||p.a==='bike'}).length*2;
+ h+='<div class="banner" style="margin-top:12px;background:#fff;border:1px solid var(--line)"><span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#3F7F4F,#1F5B3A);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+ic('hand',24,2)+'</span><div class="t"><b>'+fmt(meals)+' refeições doadas</b><span style="color:#6E6475">Cada 10 km da comunidade viram uma refeição, com a Pulse Nutrition</span></div></div>';
+ var rk=[['ana',2860],['pedro',2715],['me',S.points+1210],['fe',2390],['thiago',2210],['julia',1980]].sort(function(a,b){return b[1]-a[1]});
+ h+='<div class="sec"><h2>Ranking do time</h2><a>Geral</a></div><div class="list">'+rk.map(function(r,i){var u=r[0]==='me'?S.me:U[r[0]];return '<div class="row"'+(r[0]==='me'?' style="background:#FBEFF4"':'')+'><div class="rank'+(i<3?' g':'')+'">'+(i+1)+'</div>'+av(u,40)+'<div class="t"><b>'+esc(r[0]==='me'?u.n+' (você)':u.n)+'</b><span>'+(r[0]==='ana'?'Capitã':'Time Corrida SP')+'</span></div><b style="font-size:14px">'+fmt(r[1])+'</b></div>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Prêmios em jogo</h2></div><div class="hscroll">'+PRIZES.map(function(p){return '<div class="prize"><div class="ic" style="background:'+p.bg+'">'+ic(p.ic,22,2)+'</div><b>'+esc(p.t)+'</b><span>'+esc(p.d)+'</span></div>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Outros desafios</h2></div><div class="list">'+CH.map(function(c){var on=S.joined[c.id];return '<div class="row"><div class="thumb" style="background:linear-gradient(135deg,'+AVG[c.c][0]+','+AVG[c.c][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(c.ic,22,2)+'</div><div class="t"><b>'+esc(c.t)+'</b><span>'+esc(c.d)+'</span></div><button class="btn '+(on?'ok':'pri')+'" data-act="join" data-id="'+c.id+'">'+(on?'Participando':'Entrar')+'</button></div>'}).join('')+'</div><div style="height:16px"></div>';
+ return h;
+}
+var PRIZES=[{t:'Pote de proteína',d:'Para quem completar os 30 dias',ic:'gift',bg:'linear-gradient(135deg,#E9806E,#B83A7A)'},{t:'Consulta com nutrólogo',d:'Top 10 do ranking geral',ic:'med',bg:'linear-gradient(135deg,#2F7D6D,#1F4E5F)'},{t:'Kit pós-treino',d:'Toda semana, 20 sorteados',ic:'leaf',bg:'linear-gradient(135deg,#3F7F4F,#1F5B3A)'},{t:'Camarote VIP',d:'Experiência no automobilismo para o 1º lugar',ic:'car',bg:'linear-gradient(135deg,#1C1622,#7A3E9D)'},{t:'Convite exclusivo',d:'Evento fechado com as marcas',ic:'spark',bg:'linear-gradient(135deg,#C04D8E,#6B4BC9)'}];
+var CH=[{id:'r7',t:'Relâmpago 7 dias',d:'Uma meta simples por dia · 1.842 pessoas',ic:'fire',c:0},{id:'duo',t:'Dupla: 50 km a dois',d:'Corra ou pedale com um parceiro',ic:'run',c:4},{id:'sleep',t:'Durma 7h por 14 noites',d:'Com Oura ou Apple Watch',ic:'moon',c:9},{id:'agua',t:'2 litros de água por dia',d:'21 dias · prêmio da Pulse Nutrition',ic:'leaf',c:8}];
+function vProfile(){
+ var mine=S.mine.length;var score=742+Math.min(S.mine.length*12,200);
+ var dash=(2*Math.PI*34);var off=dash*(1-score/1000);
+ var h='<div class="prof fadein"><div class="hd"><div style="border-radius:50%;padding:3px;background:var(--grad)"><div style="border-radius:50%;border:3px solid #FBF8F6">'+av(S.me,80)+'</div></div><div class="st"><div><b>'+(18+mine)+'</b><span>posts</span></div><div><b>1.284</b><span>seguidores</span></div><div><b>312</b><span>seguindo</span></div></div></div><div class="bio"><b>'+esc(S.me.n)+'</b><div class="tags"><span class="chip" style="background:#FBEFF4;color:#A8336C">'+ic('spark',12,2.4)+'Fundador Viv</span><span class="chip">Corrida</span><span class="chip">Yoga</span><span class="chip">Golfe</span></div></div></div>';
+ h+='<div class="scorecard"><svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Viv Score '+score+' de 1000"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="url(#sg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 42 42)"/><defs><linearGradient id="sg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFD9A0"/><stop offset=".5" stop-color="#E9806E"/><stop offset="1" stop-color="#B83A7A"/></linearGradient></defs><text x="42" y="47" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="-apple-system,Inter,sans-serif">'+score+'</text></svg><div class="t"><b>Viv Score</b><span>Seu número da vida saudável, de 0 a 1.000. Treino, sono e alimentação somam pontos.</span></div></div>';
+ h+=sec('Tudo do Viv')+'<div class="menu">'+mi('assist','bot','Assistente Viv',10)+mi('retro','spark','Retrospectiva 2026',0)+mi('black','crown',S.black?'Viv Black ativo':'Viv Black',9)+mi('bookings','cal','Minhas reservas',2)+mi('health','shield','Benefício saúde',3)+mi('creator','coin','Painel do criador',4)+mi('invite','users','Convidar amigos',6)+mi('shop','bag','Loja Viv',10)+mi('trips','plane','Viv Viagens',8)+mi('company','building','Viv Empresas',5)+mi('rules','heart','Compromisso Viv',0)+mi('about','spark','Sobre o Viv',1)+'</div>';
+ h+='<div class="sec"><h2>Aparelhos conectados</h2></div><div class="list">'+[['watch','Apple Watch','Treinos e batimentos','watch'],['garmin','Garmin','Corridas e pedaladas','watch'],['oura','Oura Ring','Sono e recuperação','ring']].map(function(d){var on=S.devices[d[0]];return '<div class="row"><div class="thumb" style="background:#F4EEF1;display:flex;align-items:center;justify-content:center;color:#1C1622">'+ic(d[3],22,2)+'</div><div class="t"><b>'+d[1]+'</b><span>'+(on?'Conectado · sincronizado agora':d[2])+'</span></div><button class="toggle'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+d[1]+'" data-act="device" data-d="'+d[0]+'"><i></i></button></div>'}).join('')+'</div>';
+ h+='<div class="sec"><h2>Meus cupons</h2></div>'+COUPONS.map(function(c,i){var r=S.redeemed[i];return '<div class="coupon"><div class="t"><b>'+esc(c.t)+'</b><span>'+esc(c.b)+' · válido até '+esc(c.v)+'</span>'+(r?'<div class="code" style="margin-top:4px">'+esc(c.code)+'</div>':'')+'</div><button class="btn '+(r?'ok':'grad')+'" data-act="coupon" data-i="'+i+'">'+(r?'Copiado':'Usar')+'</button></div>'}).join('');
+ var grid=S.mine.concat(SEED.filter(function(p){return ['p1','p7','p5','p8','p2','p10'].indexOf(p.id)>=0})).slice(0,9);
+ h+='<div class="sec"><h2>Seus check-ins</h2></div><div class="grid3">'+grid.map(function(p){return '<div class="media" style="aspect-ratio:1/1"><div style="position:absolute;inset:0;transform:scale(.34);transform-origin:0 0;width:294%;height:294%">'+media(p)+'</div></div>'}).join('')+'</div><div style="height:16px"></div>';
+ return h;
+}
+var COUPONS=[{t:'15% OFF em pré-treino',b:'Pulse Nutrition',v:'31/12',code:'VIV15'},{t:'20% OFF na coleção de inverno',b:'Atlas Wear',v:'15/01',code:'VIVATLAS20'},{t:'1ª aula grátis de pilates',b:'Studio Equilíbrio',v:'31/01',code:'VIVPILATES'}];
+
+function render(){topbar();tabs();var v=$('view');if(sub&&SUBS[sub.n]){v.innerHTML=SUBS[sub.n](sub.arg);if(sub.n==='assist'){var c=$('chat');if(c)window.scrollTo(0,document.body.scrollHeight)}return}v.innerHTML=tab==='home'?vHome():tab==='explore'?vExplore():tab==='challenges'?vChallenges():vProfile()}
+var sub=null,stack=[];
+function go(n,arg){stack.push(sub);sub={n:n,arg:arg};closeSheet();render();window.scrollTo(0,0)}
+function back(){sub=stack.pop()||null;render();window.scrollTo(0,0)}
+var SUBT={assist:'Assistente Viv',black:'Viv Black',shop:'Loja Viv',trips:'Viv Viagens',company:'Viv Empresas',creator:'Painel do criador',health:'Benefício saúde',invite:'Convidar amigos',report:'Relatório Viv 2026',rules:'Compromisso Viv',map:'Lugares Viv',bookings:'Minhas reservas',brand:'Marca parceira',tribes:'Tribos',about:'Sobre o Viv'};
+function mi(go_,icn,label,g){return '<button class="mi" data-go="'+go_+'"><span class="ico" style="background:linear-gradient(135deg,'+AVG[g][0]+','+AVG[g][1]+')">'+ic(icn,20,2)+'</span>'+label+'</button>'}
+function sec(t,link,go_){return '<div class="sec"><h2>'+t+'</h2>'+(link?'<a data-go="'+go_+'">'+link+'</a>':'')+'</div>'}
+
+/* ---------- sub screens ---------- */
+var SUBS={};
+var AIQ=['O que treino hoje?','Como melhorar meu sono?','O que comer no pós-treino?','Senti dor no joelho','Como está meu desafio?'];
+function aiReply(q){q=q.toLowerCase();var first=S.me.n.split(' ')[0];
+ if(/sono|dorm|cansad/.test(q))return 'Sua média de sono nos últimos 7 dias foi de 6h52, um pouco abaixo da meta de 7h30.\n\n3 ajustes simples:\n1. Tela desligada 30 minutos antes de deitar\n2. Último café até as 15h\n3. Mesmo horário de dormir, inclusive no fim de semana\n\nQuer que eu ative o desafio "Durma 7h por 14 noites"?';
+ if(/com|aliment|proteín|protein|pós|pos|dieta|nutri/.test(q))return 'Para o pós-treino de hoje:\n• 25 a 35 g de proteína nas 2 horas seguintes\n• Um carboidrato de qualidade, como arroz, batata-doce ou fruta\n• Meio litro de água para cada hora de treino\n\nVocê tem um cupom de 15% da Pulse Nutrition. Se quiser um plano feito para você, o Dr. Paulo Mendes tem horário na quinta.';
+ if(/dor|lesã|lesa|machuc|joelho|médic|medic/.test(q))return 'Sinto muito, '+first+'. Eu não faço diagnóstico. Dor que não passa precisa ser avaliada por um profissional.\n\nPor hoje: evite impacto e prefira mobilidade leve ou descanso.\n\nA Dra. Lia Couto (medicina esportiva) tem horário amanhã às 10h. Quer que eu reserve?';
+ if(/desafio|ponto|ranking/.test(q))return 'Você está no dia '+S.day+' de 30 do Desafio Viv, com '+fmt(S.points)+' pontos, em 3º lugar no Time Corrida SP.\n\n'+(S.doneToday?'O check-in de hoje já está feito. Amanhã, um treino leve garante a sequência.':'Ainda falta o check-in de hoje. Um treino de 30 minutos já vale +50 pontos.');
+ if(/trein|hoje|exerc|corr/.test(q))return 'Bom dia, '+first+'! Pelo seu relógio, sua recuperação está em 84%. Dá para treinar com intensidade média.\n\nSugestão de hoje:\n• 10 min de aquecimento\n• 30 min de corrida leve (ritmo 5\'40" a 6\'00")\n• 10 min de mobilidade\n\nIsso fecha o dia '+(S.doneToday?S.day:S.day+1)+' do seu desafio.';
+ return 'Posso ajudar com treino, sono, alimentação e com seus desafios. Para questões de saúde, eu indico um especialista parceiro do Viv.\n\nTente perguntar: "o que treino hoje?" ou "como melhorar meu sono?".'}
+SUBS.assist=function(){var first=S.me.n.split(' ')[0];if(!S.chat||!S.chat.length){S.chat=[['ai','Oi, '+first+'! Eu sou o Assistente Viv, seu personal de bolso.\n\nOlhei seus dados: você dormiu 7h40, sua recuperação está em 84% e você está no dia '+S.day+' do Desafio Viv.\n\nComo posso ajudar hoje?']];save()}
+ return '<div class="chat" id="chat">'+S.chat.map(function(m){return '<div class="bub '+m[0]+'">'+esc(m[1])+'</div>'}).join('')+(window.__typing?'<div class="bub ai"><span class="typing"><i></i><i></i><i></i></span></div>':'')+'</div><div class="sugs">'+AIQ.map(function(q){return '<button data-act="ask" data-q="'+esc(q)+'">'+esc(q)+'</button>'}).join('')+'</div><p class="note" style="margin:4px 16px 8px">O assistente orienta hábitos e não substitui médico, nutricionista ou educador físico.</p><form class="chatin" id="chatf"><input type="text" id="aiq" placeholder="Pergunte ao Assistente Viv" aria-label="Pergunta" enterkeyhint="send"><button type="submit" aria-label="Enviar">'+ic('send',20,2.2)+'</button></form>'};
+function ask(q){q=String(q||'').trim();if(!q||window.__typing)return;S.chat.push(['me',q.slice(0,300)]);save();window.__typing=true;render();setTimeout(function(){window.__typing=false;S.chat.push(['ai',aiReply(q)]);save();if(sub&&sub.n==='assist')render()},1100)}
+document.addEventListener('submit',function(e){if(e.target.id==='chatf'){e.preventDefault();ask($('aiq').value)}});
+
+SUBS.black=function(){var on=S.black;return '<div class="hero" style="background:linear-gradient(150deg,#1C1622,#3B1E54 60%,#7A3E9D)"><div class="k">Assinatura premium</div><h2 style="display:flex;align-items:center;gap:8px">'+ic('crown',26,2)+'Viv Black</h2><p>Para quem quer viver o melhor do mundo wellness. O Viv continua gratuito para todos.</p></div>'+
+ '<div class="plan hi"><b style="font-size:17px">O que inclui</b><ul><li>Acesso antecipado e garantido aos eventos exclusivos</li><li>Descontos maiores e prêmios especiais das marcas</li><li>Concierge de bem-estar: reservas e agendamentos feitos por você</li><li>Assistente Viv sem limites, com planos personalizados</li><li>Prioridade no Viv Viagens e no camarote VIP</li></ul><div style="display:flex;align-items:baseline;gap:6px;margin-top:14px"><b style="font-size:26px">R$ 59,90</b><span class="small">por mês · cancele quando quiser</span></div><button class="bigbtn btn '+(on?'ok':'pri')+'" data-act="black">'+(on?'Você é Viv Black':'Assinar Viv Black')+'</button></div><p class="note">Valor de demonstração.</p>'};
+SUBS.shop=function(){var P=[['Garrafa térmica Viv','R$ 129','Edição fundadores',0,'leaf'],['Toalha de treino Viv','R$ 89','Microfibra',2,'spark'],['Kit pós-treino','R$ 159','Pulse Nutrition x Viv',10,'gift'],['Camiseta Atlas x Viv','R$ 199','Coleção limitada',11,'bag'],['Tapete de yoga Viv','R$ 279','Antiderrapante',6,'lotus'],['Boné de corrida Viv','R$ 119','Tecido leve',5,'run']];
+ return '<div class="hero" style="margin-bottom:6px"><div class="k">Loja Viv</div><h2>Use a marca no treino</h2><p>Edições especiais com marcas parceiras. Assinantes Viv Black têm 15% de desconto.</p></div>'+sec('Produtos')+'<div class="pgrid">'+P.map(function(p,i){var on=S.cart&&S.cart[i];return '<div class="prod"><div class="im" style="background:linear-gradient(150deg,'+AVG[p[3]][0]+','+AVG[p[3]][1]+')">'+ic(p[4],52,1.6)+'</div><div class="t"><b>'+p[0]+'</b><span>'+p[2]+'</span><b style="font-size:15px;margin-top:auto">'+p[1]+'</b><button class="btn '+(on?'ok':'pri')+'" style="margin-top:6px" data-act="buy" data-i="'+i+'">'+(on?'No carrinho':'Comprar')+'</button></div></div>'}).join('')+'</div><p class="note">Produtos e preços de demonstração.</p>'};
+SUBS.trips=function(){var T=[['Retiro de yoga na serra','Serra da Mantiqueira · 3 dias','A partir de R$ 3.900','linear-gradient(150deg,#3F7F4F,#1F5B3A)','lotus'],['Surf trip','Litoral norte de SP · 4 dias','A partir de R$ 4.600','linear-gradient(150deg,#2E9CB8,#22627E)','wave'],['Maratona internacional','Pacote com inscrição, hotel e treinador','A partir de R$ 14.900','linear-gradient(150deg,#2A1F36,#4A2E5E)','run'],['Viagem dos campeões','Para os vencedores do Desafio Viv','Prêmio','linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54)','trophy']];
+ return '<div class="hero"><div class="k">Viv Viagens</div><h2>Wellness também nas férias</h2><p>Retiros, surf e grandes provas, com agências parceiras.</p></div>'+sec('Próximas viagens')+'<div style="display:flex;flex-direction:column;gap:12px;padding:0 16px">'+T.map(function(t,i){var on=S.follow['tr'+i];return '<div class="ev" style="flex:none"><div class="top" style="background:'+t[3]+';height:130px"><span class="tg">'+ic(t[4],14,2).replace('<svg','<svg style="display:inline;vertical-align:-2px"')+'</span><h3>'+t[0]+'</h3><div style="font-size:12.5px;opacity:.9;margin-top:4px">'+t[1]+'</div></div><div class="bot"><div class="i"><b style="color:#1C1622;font-size:14px">'+t[2]+'</b></div><button class="btn '+(on?'ok':'pri')+'" data-act="trip" data-i="'+i+'">'+(on?'Interesse enviado':'Tenho interesse')+'</button></div></div>'}).join('')+'</div><p class="note">Roteiros e valores de demonstração.</p>'};
+SUBS.company=function(){var R=[['Marketing',18420],['Tecnologia',17905],['Comercial',16110],['Financeiro',12870],['Jurídico',9340]];var on=S.joined.emp;
+ return '<div class="hero" style="background:linear-gradient(150deg,#22627E,#1F4E5F)"><div class="k">Viv para empresas</div><h2>Grupo Horizonte</h2><p>Desafio de dezembro entre áreas · 342 funcionários participando</p><div class="prog"><i style="width:64%"></i></div><div class="row2"><span>Faltam 11 dias</span><span>Prêmio: day off para a área campeã</span></div></div>'+sec('Ranking entre áreas')+'<div class="list">'+R.map(function(r,i){return '<div class="row"><div class="rank'+(i<3?' g':'')+'">'+(i+1)+'</div><div class="thumb" style="width:40px;height:40px;background:linear-gradient(135deg,'+AVG[i+3][0]+','+AVG[i+3][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic('building',18,2)+'</div><div class="t"><b>'+r[0]+'</b><span>'+Math.round(r[1]/310)+' pessoas ativas</span></div><b style="font-size:14px">'+fmt(r[1])+'</b></div>'}).join('')+'</div>'+sec('Empresa x empresa')+'<div class="kpi"><div><b>2º lugar</b><span>Ranking das empresas de São Paulo</span></div><div><b>-18%</b><span>Faltas por saúde no ano (demonstração)</span></div></div><div class="pad"><button class="bigbtn btn '+(on?'ok':'pri')+'" data-act="joinemp">'+(on?'Você está no time Marketing':'Entrar no desafio da empresa')+'</button></div><p class="note">Empresa e números de demonstração.</p>'};
+SUBS.creator=function(){var C=[['Corrida 30 dias com a Ana','Pulse Nutrition','1.284 participantes','R$ 2.160'],['Yoga ao nascer do sol','Atlas Wear','642 participantes','R$ 980'],['Desafio relâmpago 7 dias','Pulse Nutrition','2.010 participantes','R$ 340']];
+ return '<div class="hero"><div class="k">Criadores ganham junto</div><h2>R$ 3.480</h2><p>Seus ganhos em dezembro com desafios patrocinados</p><div class="row2" style="margin-top:12px"><span>30% de cada patrocínio é seu</span><span>Pagamento dia 10</span></div></div><div class="kpi" style="margin-top:12px"><div><b>3.936</b><span>pessoas nos seus desafios</span></div><div><b>+612</b><span>novos seguidores no mês</span></div></div>'+sec('Seus desafios patrocinados')+'<div class="list">'+C.map(function(c,i){return '<div class="row"><div class="thumb" style="background:linear-gradient(135deg,'+AVG[[0,2,9][i]][0]+','+AVG[[0,2,9][i]][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(['run','lotus','fire'][i],22,2)+'</div><div class="t"><b>'+c[0]+'</b><span>'+c[1]+' · '+c[2]+'</span></div><b style="font-size:14px;color:#1F6F4A">'+c[3]+'</b></div>'}).join('')+'</div><div class="pad"><button class="bigbtn btn grad" data-act="newch">Criar novo desafio</button></div><p class="note">Valores de demonstração.</p>'};
+SUBS.health=function(){var d=18;return '<div class="hero" style="background:linear-gradient(150deg,#2F7D6D,#1F4E5F)"><div class="k">Benefício saúde</div><h2>Até 20% de desconto no plano de saúde</h2><p>Quem se mantém ativo no Viv paga menos. Você adoece menos, o plano economiza e você ganha.</p><div class="prog"><i style="width:'+Math.round(d/20*100)+'%"></i></div><div class="row2"><span>'+d+' de 20 dias ativos este mês</span><span>Desconto atual: 15%</span></div></div>'+sec('Como funciona')+'<div class="list"><div class="row"><div class="rank g">1</div><div class="t"><b>Você autoriza</b><span>Só compartilhamos o quanto você é ativo, nunca o resto</span></div></div><div class="row"><div class="rank g">2</div><div class="t"><b>Cumpre suas metas</b><span>20 dias ativos por mês garantem o desconto máximo</span></div></div><div class="row"><div class="rank g">3</div><div class="t"><b>Paga menos</b><span>O desconto aparece na próxima mensalidade</span></div></div></div><div class="pad"><button class="bigbtn btn '+(S.health?'ok':'pri')+'" data-act="health">'+(S.health?'Benefício ativado':'Ativar com meu plano')+'</button></div><p class="note">Benefício futuro, em parceria com planos de saúde. Só com o seu consentimento.</p>'};
+SUBS.invite=function(){var used=S.invUsed||0;return '<div class="hero"><div class="k">Entrada só por convite</div><h2>Você tem '+(3-used)+' convites</h2><p>O Viv está fechado nas primeiras semanas. Cada pessoa que entra pelo seu convite rende +100 pontos para você.</p></div><div class="coupon" style="margin-top:14px"><div class="t"><span>Seu código</span><div class="code" style="font-size:22px">VIV-'+esc(S.me.h.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||'AMIGO')+'</div></div><button class="btn grad" data-act="inv">Enviar convite</button></div>'+sec('Selo de fundador')+'<div class="list"><div class="row"><div class="thumb" style="background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff">'+ic('spark',22,2)+'</div><div class="t"><b>Fundador Viv nº 042</b><span>Um dos 100 primeiros. Selo e benefícios para sempre.</span></div></div><div class="row"><div class="thumb" style="background:#F4EEF1;display:flex;align-items:center;justify-content:center">'+ic('users',22,2)+'</div><div class="t"><b>Lista de espera</b><span>3.418 pessoas aguardando convite</span></div></div></div>'};
+SUBS.report=function(){return '<div class="hero" style="background:linear-gradient(150deg,#2A1F36,#4A2E5E)"><div class="k">Relatório Viv do bem-estar</div><h2>Brasil 2026</h2><p>As tendências da comunidade Viv, com dados anônimos e somados.</p></div><div class="kpi" style="margin-top:12px"><div><b>São Paulo</b><span>A cidade que mais treina</span></div><div><b>6h às 7h</b><span>O horário favorito para treinar</span></div><div><b>Pilates</b><span>A modalidade que mais cresceu</span></div><div><b>7h06</b><span>A média de sono da comunidade</span></div><div><b>Corrida</b><span>A modalidade com mais check-ins</span></div><div><b>Terça</b><span>O dia mais ativo da semana</span></div></div><p class="note">Dados de demonstração. Ninguém é identificado no relatório.</p>'};
+SUBS.rules=function(){var R=[['Viver bem, não ostentar','O Viv é sobre saúde e constância, não sobre aparência.'],['Nada de metas perigosas','Sem antes e depois extremo e sem dietas radicais.'],['Descanso também conta','Sono, saúde mental e recuperação valem pontos.'],['Saúde com especialistas','Conteúdo de saúde sempre com profissionais de verdade.'],['Respeito na comunidade','Aqui todo mundo começa de algum lugar.'],['Seus dados são seus','Dados de saúde só são compartilhados com a sua autorização.']];
+ return '<div class="hero"><div class="k">Nosso compromisso</div><h2>Saudável de verdade</h2><p>As regras que valem para o app, para os desafios e para a comunidade.</p></div><div class="list" style="margin-top:14px">'+R.map(function(r,i){return '<div class="row"><div class="rank g">'+(i+1)+'</div><div class="t"><b>'+r[0]+'</b><span>'+r[1]+'</span></div></div>'}).join('')+'</div><p class="note" style="font-size:15px;font-weight:700;color:#1C1622">Viva bem. Viva Viv.</p>'};
+var PL=[{n:'Estúdio Prana',d:'Yoga · Jardins · 1,2 km',ic:'lotus',c:2,x:38,y:34},{n:'Studio Equilíbrio',d:'Pilates · Vila Olímpia · 2,0 km',ic:'spark',c:6,x:70,y:58},{n:'Verde Cozinha Viva',d:'Restaurante saudável · Itaim · 0,8 km',ic:'leaf',c:7,x:55,y:44},{n:'Arena Fight Club',d:'Lutas · Pinheiros · 3,4 km',ic:'fist',c:9,x:22,y:62},{n:'Quadra Central Tênis',d:'Tênis · Moema · 4,1 km',ic:'tennis',c:11,x:80,y:80},{n:'Hotel Spa Jardim',d:'Spa e hotel · Jardins · 1,5 km',ic:'moon',c:4,x:45,y:22}];
+SUBS.map=function(){var streets='';for(var i=1;i<8;i++){streets+='<path d="M0 '+(i*50)+' L400 '+(i*50-30)+'" stroke="#FFFFFF" stroke-width="'+(i%3?6:12)+'"/><path d="M'+(i*55)+' 0 L'+(i*55+40)+' 400" stroke="#FFFFFF" stroke-width="'+(i%3?6:10)+'"/>'}
+ return '<div class="mapbox"><svg viewBox="0 0 400 400" width="100%" style="aspect-ratio:1/1" aria-label="Mapa dos Lugares Viv" role="img"><rect width="400" height="400" fill="#EFE9EC"/><path d="M0 300 C120 270 200 330 400 290 L400 400 L0 400z" fill="#DCEBE2"/><ellipse cx="300" cy="120" rx="70" ry="45" fill="#DCEBE2"/><g fill="none">'+streets+'</g><circle cx="200" cy="200" r="9" fill="#2E7DD7" stroke="#fff" stroke-width="3"/></svg>'+PL.map(function(p,i){return '<button class="pinb" style="left:'+p.x+'%;top:'+p.y+'%" data-act="place" data-i="'+i+'"><span>'+esc(p.n.split(' ')[0]+' '+(p.n.split(' ')[1]||''))+'</span><svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 31s11-10 11-18A11 11 0 0 0 2 13c0 8 11 18 11 18z" fill="#B83A7A"/><circle cx="13" cy="13" r="4.5" fill="#fff"/></svg></button>'}).join('')+'</div>'+sec('Todos os Lugares Viv')+'<div class="list">'+PL.map(function(p,i){return '<button class="row" style="width:100%;text-align:left" data-act="place" data-i="'+i+'"><div class="thumb" style="background:linear-gradient(135deg,'+AVG[p.c][0]+','+AVG[p.c][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(p.ic,22,2)+'</div><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(p.d)+'</span></div><span class="chip" style="color:#B83A7A">'+ic('check',12,3)+'Selo Viv</span></button>'}).join('')+'</div><div style="height:12px"></div>'};
+SUBS.bookings=function(){var B=S.bookings||[];return B.length?'<div class="list" style="margin-top:8px">'+B.map(function(b){return '<div class="row"><div class="thumb" style="background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff">'+ic('cal',22,2)+'</div><div class="t"><b>'+esc(b.p)+'</b><span>'+esc(b.d)+' às '+esc(b.h)+'</span></div><span class="chip" style="color:#1F6F4A;background:#EAF4EE">Confirmada</span></div>'}).join('')+'</div>':'<div class="empty">'+ic('cal',40,1.6).replace('<svg','<svg style="margin:0 auto 10px"')+'Você ainda não tem reservas.<br><button class="btn pri" style="margin-top:14px" data-go="map">Ver Lugares Viv</button></div>'};
+SUBS.brand=function(k){var u=U[k||'pulse'];var on=S.follow['br'+(k||'pulse')];return '<div class="prof"><div class="hd">'+av(u,80)+'<div class="st"><div><b>214</b><span>posts</span></div><div><b>48 mil</b><span>seguidores</span></div><div><b>6</b><span>desafios</span></div></div></div><div class="bio"><b style="display:flex;align-items:center;gap:4px">'+esc(u.n)+VERIF+'</b><div class="small">'+(k==='atlas'?'Roupas para treinar e viver bem':'Suplementos e nutrição esportiva')+'</div></div><button class="btn '+(on?'gh':'pri')+'" style="width:100%;margin-top:12px" data-act="followb" data-u="'+esc(k||'pulse')+'">'+(on?'Seguindo':'Seguir')+'</button></div>'+sec('Cupons para você')+COUPONS.filter(function(c){return c.b===u.n}).map(function(c){var i=COUPONS.indexOf(c);var r=S.redeemed[i];return '<div class="coupon"><div class="t"><b>'+esc(c.t)+'</b><span>válido até '+esc(c.v)+'</span>'+(r?'<div class="code" style="margin-top:4px">'+esc(c.code)+'</div>':'')+'</div><button class="btn '+(r?'ok':'grad')+'" data-act="coupon" data-i="'+i+'">'+(r?'Copiado':'Usar')+'</button></div>'}).join('')+sec('Desafios patrocinados')+'<div class="list"><div class="row"><div class="thumb" style="background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff">'+ic('trophy',22,2)+'</div><div class="t"><b>Desafio Viv 30 dias</b><span>Prêmio: pote de proteína</span></div><button class="btn ok" data-act="join" data-id="c30">Participando</button></div></div><div style="height:12px"></div>'};
+SUBS.tribes=function(){var T=[['Corrida SP','run',0,'2.184 membros · encontro sáb 7h'],['Yoga Jardins','lotus',2,'1.032 membros · aula no parque'],['Golfe Club','flag',7,'318 membros · torneio mensal'],['Surf Paulista','wave',8,'764 membros · sessões na piscina'],['Pilotos e kart','car',5,'221 membros · bateria quinta'],['Lutas Pinheiros','fist',9,'540 membros · treino aberto']];
+ return '<div class="list" style="margin-top:8px">'+T.map(function(t,i){var on=S.follow['tb'+i];return '<div class="row"><div class="thumb" style="border-radius:50%;background:linear-gradient(135deg,'+AVG[t[2]][0]+','+AVG[t[2]][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(t[1],22,2)+'</div><div class="t"><b>'+t[0]+'</b><span>'+t[3]+'</span></div><button class="btn '+(on?'ok':'pri')+'" data-act="tribejoin" data-i="'+i+'">'+(on?'Membro':'Entrar')+'</button></div>'}).join('')+'</div>'};
+SUBS.about=function(){return '<div class="welcome" style="position:relative;inset:auto;min-height:70vh;border-radius:0;justify-content:center;gap:16px;padding:32px 24px">'+'<div style="display:flex;justify-content:center">'+appIcon(90)+'</div><h1>Viv</h1><p>Viv vem de viver. Curto, fácil de falar em qualquer língua e cheio de energia.</p><p>No Instagram você mostra. No Viv, você ganha.</p><p style="font-weight:700;font-size:18px">Viva bem. Viva Viv.</p><p style="font-size:12px;opacity:.8">Versão de demonstração</p></div>'};
+
+/* ---------- retrospective ---------- */
+function openRetro(){var first=S.me.n.split(' ')[0];var R=[
+ ['linear-gradient(160deg,#3B1E54,#B83A7A)','Retrospectiva 2026','Seu ano no Viv','Toque para ver, '+first+'.'],
+ ['linear-gradient(160deg,#E9806E,#B83A7A)','Você treinou','214','dias. Mais da metade do ano em movimento.'],
+ ['linear-gradient(160deg,#2A1F36,#4A2E5E)','Você correu','812 km','É como ir de São Paulo ao Rio e voltar um pedaço.'],
+ ['linear-gradient(160deg,#3B2A6B,#1C1622)','Sua média de sono','7h28','Melhor que 68% da comunidade.'],
+ ['linear-gradient(160deg,#2F7D6D,#1F4E5F)','Sua modalidade favorita','Corrida','E sua tribo mais ativa foi a Corrida SP.'],
+ ['linear-gradient(160deg,#C04D8E,#6B4BC9)','Seu Viv Score subiu','+186','Você termina o ano no top 5% de São Paulo.'],
+ ['linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54)','Você ganhou','6 prêmios','E ajudou a doar 312 refeições com seus quilômetros.']];
+ var i=0;var w=document.createElement('div');w.className='retro';document.body.appendChild(w);var tm;
+ function draw(){var r=R[i];w.style.background=r[0];w.innerHTML='<div class="bars">'+R.map(function(_,j){return '<i class="'+(j<i?'done':j===i?'cur':'')+'"><b></b></i>'}).join('')+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:700">'+logo(18,'#fff')+'</div><button class="iconbtn" data-r="x" aria-label="Fechar" style="color:#fff">'+ic('x',24,2.2)+'</button></div><div class="body fadein"><div class="kk">'+esc(r[1])+'</div><div class="num">'+esc(r[2])+'</div><div class="txt">'+esc(r[3])+'</div>'+(i===R.length-1?'<button class="btn" data-r="share" style="background:#fff;color:#A8336C;height:48px;margin-top:20px">Compartilhar nos stories</button>':'')+'</div><p style="text-align:center;font-size:12px;opacity:.7">Toque na direita para avançar · na esquerda para voltar</p>';clearTimeout(tm);if(i<R.length-1)tm=setTimeout(function(){i++;draw()},5000)}
+ w.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b){if(b.getAttribute('data-r')==='x'){clearTimeout(tm);w.remove()}else{toast(ic('send',18,2)+'Pronto para postar nos stories')}return}if(e.clientX<window.innerWidth*.33){i=Math.max(0,i-1)}else if(i<R.length-1){i++}draw()});draw()}
+
+/* ---------- place / booking / qr ---------- */
+function showPlace(i){var p=PL[i];var days=['Hoje','Amanhã','Sex','Sáb'];var hrs=['07:00','08:30','12:00','18:00','19:30'];window.__bk={p:p.n,d:days[0],h:null};
+ openSheet(p.n,'<div style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:56px;height:56px;background:linear-gradient(135deg,'+AVG[p.c][0]+','+AVG[p.c][1]+');display:flex;align-items:center;justify-content:center;color:#fff">'+ic(p.ic,26,2)+'</div><div><b>'+esc(p.d)+'</b><div class="small">Selo Lugar Viv · check-in vale +30 pontos · 10% off para a comunidade</div></div></div><div class="field"><label>Dia</label><div class="slots" id="bkd">'+days.map(function(d,j){return '<button data-act="bkday" data-v="'+d+'" class="'+(j===0?'on':'')+'">'+d+'</button>'}).join('')+'</div></div><div class="field"><label>Horário</label><div class="slots" id="bkh">'+hrs.map(function(h,j){return '<button data-act="bkhour" data-v="'+h+'"'+(j===2?' disabled':'')+'>'+h+'</button>'}).join('')+'</div></div>','<div class="pad" style="padding-bottom:12px"><button class="bigbtn btn grad" data-act="book2">Reservar pelo Viv</button></div>')}
+function showQR(){openSheet('Check-in no parceiro','<div class="scan"><div class="fr"><div class="ln"></div></div><p style="position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85">Aponte para o QR Code na recepção</p></div>');setTimeout(function(){if(!$('sheet').classList.contains('on'))return;closeSheet();S.points+=30;save();render();confetti();toast(ic('qr',18,2)+'Check-in no Estúdio Prana · +30 pontos')},2200)}
+
+
+/* ---------- interactions ---------- */
+var tt;function toast(html){var t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2600)}
+function confetti(){var cols=['#E9806E','#B83A7A','#3B1E54','#FFD9A0','#6B4BC9'];for(var i=0;i<46;i++){var c=document.createElement('div');c.className='conf';c.style.left=(Math.random()*100)+'vw';c.style.background=cols[i%cols.length];c.style.animationDelay=(Math.random()*.4)+'s';c.style.animationDuration=(1.3+Math.random()*.9)+'s';document.body.appendChild(c);setTimeout(function(x){return function(){x.remove()}}(c),2600)}}
+function openSheet(title,body,foot){$('sheettitle').textContent=title;$('sheetbody').innerHTML=body;$('sheetfoot').innerHTML=foot||'';$('sheetclose').innerHTML=ic('x',22);$('sheetbg').classList.add('on');$('sheet').classList.add('on')}
+function closeSheet(){$('sheetbg').classList.remove('on');$('sheet').classList.remove('on')}
+$('sheetbg').addEventListener('click',closeSheet);$('sheetclose').addEventListener('click',closeSheet);
+function findPost(id){var a=posts();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i]}
+function like(id,force){var was=!!S.liked[id];if(force&&was)return;S.liked[id]=!was;save();var p=findPost(id);var b=document.querySelector('[data-act="like"][data-id="'+id+'"]');if(b){b.classList.toggle('liked',!was);b.setAttribute('aria-pressed',String(!was));b.animate&&b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:280})}var l=$('lk-'+id);if(l&&p)l.textContent=fmt((p.lk||0)+(!was?1:0))+' curtidas'}
+var lastTap={};
+document.addEventListener('click',function(e){
+ var tb=e.target.closest('[data-tab]');if(tb){tab=tb.getAttribute('data-tab');sub=null;stack=[];render();window.scrollTo(0,0);return}
+ var gg=e.target.closest('[data-go]');if(gg){var gn=gg.getAttribute('data-go');if(gn==='retro'){openRetro()}else{go(gn,gg.getAttribute('data-arg'))}return}
+ var m=e.target.closest('[data-dbl]');if(m&&!e.target.closest('button')){var id=m.getAttribute('data-dbl');var now=Date.now();if(lastTap[id]&&now-lastTap[id]<350){like(id,true);var bh=$('bh-'+id);if(bh){bh.classList.remove('go');void bh.offsetWidth;bh.classList.add('go')}lastTap[id]=0}else lastTap[id]=now;return}
+ var a=e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');var id=a.getAttribute('data-id');
+ if(act==='like')like(id);
+ else if(act==='save'){S.saved[id]=!S.saved[id];save();render();if(S.saved[id])toast(ic('save',18,2)+'Salvo na sua coleção')}
+ else if(act==='share')toast(ic('send',18,2)+'Link copiado para compartilhar');
+ else if(act==='more')openSheet('Opções','<div class="list" style="border-radius:14px;border:1px solid var(--line)"><button class="row" style="width:100%" data-act="share"><div class="t"><b>Compartilhar</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b>Seguir</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b style="color:#C0392B">Denunciar</b></div></button></div>');
+ else if(act==='close')closeSheet();
+ else if(act==='comments')showComments(id);
+ else if(act==='checkin')showCheckin();
+ else if(act==='notifs'){S.notifs=0;save();topbar();showNotifs()}
+ else if(act==='dms')openSheet('Mensagens',['ana','bia','paulo','fe'].map(function(k,i){var u=U[k];var tx=['Bora correr amanhã às 6h?','Te vejo na aula de sábado!','Recebi seus exames, está tudo ótimo.','Viu a piscina de ondas? Incrível!'][i];return '<div class="cm">'+av(u,44)+'<div class="t"><b>'+esc(u.n)+'</b><span>'+esc(tx)+'</span></div></div>'}).join(''));
+ else if(act==='story'||act==='tribe'){var u=act==='story'?U[a.getAttribute('data-u')]:null;var nm=u?u.n:a.getAttribute('data-name');openSheet(nm,'<div style="border-radius:18px;overflow:hidden;position:relative;aspect-ratio:9/14;background:var(--grad);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px"><div style="position:absolute;top:14px;left:14px;right:14px;height:3px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:60%;background:#fff"></i></div><div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85">'+(u?'Story':'Tribo · 2.184 membros')+'</div><div style="font-size:26px;font-weight:800;line-height:1.1;margin-top:6px">'+(u?'Treino feito. E o seu?':'Encontro no sábado, 7h')+'</div><div style="margin-top:8px;opacity:.9">'+(u?'Responda com um check-in e ganhe pontos em dobro hoje.':'Venha treinar com a tribo e ganhe 2x pontos.')+'</div></div>','<div class="pad" style="padding-bottom:12px"><button class="bigbtn btn grad" data-act="'+(u?'checkin':'jointribe')+'">'+(u?'Responder com check-in':'Entrar na tribo')+'</button></div>')}
+ else if(act==='jointribe'){closeSheet();toast(ic('check',18,2.4)+'Você entrou na tribo')}
+ else if(act==='cat'){toast(ic('compass',18,2)+'Mostrando '+esc(a.getAttribute('data-name')))}
+ else if(act==='event'){var i=+a.getAttribute('data-i');S.follow['ev'+i]=!S.follow['ev'+i];save();render();if(S.follow['ev'+i]){toast(ic('cal',18,2)+'Presença confirmada · +20 pontos');S.points+=20;save()}}
+ else if(act==='book'){var k=a.getAttribute('data-u');if(!S.follow['sp'+k]){S.follow['sp'+k]=1;save();render();toast(ic('cal',18,2)+'Pedido enviado para '+esc(U[k].n))}}
+ else if(act==='followb'){var k2=a.getAttribute('data-u');S.follow['br'+k2]=!S.follow['br'+k2];save();render()}
+ else if(act==='join'){var cid=a.getAttribute('data-id');if(!S.joined[cid]){S.joined[cid]=true;save();render();toast(ic('trophy',18,2)+'Você está no desafio!');confetti()}else if(cid==='c30'){tab='challenges';render();window.scrollTo(0,0)}}
+ else if(act==='device'){var d=a.getAttribute('data-d');S.devices[d]=!S.devices[d];save();render();if(S.devices[d])toast(ic('check',18,2.4)+'Conectado e sincronizado')}
+ else if(act==='coupon'){var ci=+a.getAttribute('data-i');S.redeemed[ci]=true;save();try{navigator.clipboard&&navigator.clipboard.writeText(COUPONS[ci].code)}catch(err){}render();toast(ic('gift',18,2)+'Cupom '+esc(COUPONS[ci].code)+' copiado')}
+ else if(act==='settings')openSheet('Configurações','<div class="list" style="border-radius:14px;border:1px solid var(--line)"><div class="row"><div class="t"><b>Conta</b><span>'+esc(S.me.n)+' · @'+esc(S.me.h)+'</span></div></div><div class="row"><div class="t"><b>Privacidade</b><span>Seus dados de saúde são só seus</span></div></div><button class="row" style="width:100%;text-align:left" data-act="reset"><div class="t"><b style="color:#A8336C">Recomeçar demonstração</b><span>Apaga os check-ins e volta ao início</span></div></button></div><p class="small" style="text-align:center;margin-top:18px">Viv · versão de demonstração</p>');
+ else if(act==='reset'){store.clear();location.reload()}
+ else if(act==='pick'){document.querySelectorAll('.act').forEach(function(x){x.classList.remove('on')});a.classList.add('on');CK.a=a.getAttribute('data-a');var dur=$('durw');if(dur)dur.style.display=CK.a==='meal'?'none':'block';updDur()}
+ else if(act==='post')publish();
+ else if(act==='back')back();
+ else if(act==='ask')ask(a.getAttribute('data-q'));
+ else if(act==='black'){if(!S.black){S.black=true;save();render();confetti();toast(ic('crown',18,2)+'Bem-vindo ao Viv Black')}}
+ else if(act==='buy'){var bi=+a.getAttribute('data-i');S.cart=S.cart||{};S.cart[bi]=true;save();render();toast(ic('bag',18,2)+'Adicionado ao carrinho')}
+ else if(act==='trip'){var ti=+a.getAttribute('data-i');S.follow['tr'+ti]=true;save();render();toast(ic('plane',18,2)+'Um consultor vai falar com você')}
+ else if(act==='joinemp'){S.joined.emp=true;save();render();toast(ic('building',18,2)+'Você entrou no time Marketing')}
+ else if(act==='newch')toast(ic('trophy',18,2)+'Rascunho de desafio criado');
+ else if(act==='health'){S.health=true;save();render();toast(ic('shield',18,2)+'Benefício ativado com o seu plano')}
+ else if(act==='inv'){S.invUsed=Math.min(3,(S.invUsed||0)+1);save();render();toast(ic('send',18,2)+'Convite enviado')}
+ else if(act==='place')showPlace(+a.getAttribute('data-i'));
+ else if(act==='bkday'||act==='bkhour'){a.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});a.classList.add('on');window.__bk[act==='bkday'?'d':'h']=a.getAttribute('data-v')}
+ else if(act==='book2'){var bk=window.__bk;if(!bk||!bk.h){toast(ic('cal',18,2)+'Escolha um horário');return}S.bookings=S.bookings||[];S.bookings.unshift({p:bk.p,d:bk.d,h:bk.h});S.points+=20;save();closeSheet();render();toast(ic('cal',18,2)+'Reserva confirmada · '+esc(bk.d)+' às '+esc(bk.h))}
+ else if(act==='tribejoin'){var tj=+a.getAttribute('data-i');S.follow['tb'+tj]=!S.follow['tb'+tj];save();render()}
+ else if(act==='qr')showQR();
+ else if(act==='brand')go('brand',a.getAttribute('data-u'));
+ else if(act==='sendcm')addComment(id);
+});
+document.addEventListener('input',function(e){if(e.target.id==='dur'){CK.d=+e.target.value;updDur()}if(e.target.id==='q'){var q=e.target.value.toLowerCase();document.querySelectorAll('#cats .cat').forEach(function(c){c.style.display=c.getAttribute('data-name').toLowerCase().indexOf(q)>=0?'':'none'})}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='cmtxt'){e.preventDefault();addComment(e.target.getAttribute('data-id'))}if(e.key==='Escape')closeSheet()});
+
+function showComments(id){var p=findPost(id);if(!p)return;var base=(COMMENTS[id]||COMMENTS.def).map(function(c){return [U[c[0]],c[1],'2 h']});var extra=(S.extraCm[id]||[]).map(function(t){return [S.me,t,'agora']});var all=base.concat(extra);
+ openSheet('Comentários',all.map(function(c){return '<div class="cm">'+av(c[0],36)+'<div class="t"><b>'+esc(c[0].h)+'</b> '+esc(c[1])+'<span>'+c[2]+' · Responder</span></div><span style="color:#6E6475">'+ic('heart',14,2)+'</span></div>'}).join(''),'<div class="cmin">'+av(S.me,32)+'<input type="text" id="cmtxt" data-id="'+id+'" placeholder="Adicione um comentário" aria-label="Comentário" enterkeyhint="send"><button data-act="sendcm" data-id="'+id+'">Publicar</button></div>')}
+function addComment(id){var inp=$('cmtxt');var v=(inp&&inp.value||'').trim();if(!v)return;(S.extraCm[id]=S.extraCm[id]||[]).push(v.slice(0,300));save();showComments(id);if(tab==='home'){var a=document.querySelector('.more[data-id="'+id+'"]')}render()}
+function showNotifs(){var N=[['ana','curtiu seu check-in','2 min'],['lia','confirmou sua consulta de amanhã às 10h','30 min'],['pulse','liberou um cupom para você: 15% OFF','1 h'],['paulo','respondeu seu comentário','3 h'],['bia','começou a seguir você','5 h'],['fe','convidou você para o Viv Day','1 d']];openSheet('Notificações',N.map(function(n){var u=U[n[0]];return '<div class="cm">'+av(u,40)+'<div class="t"><b>'+esc(u.h)+'</b> '+esc(n[1])+'<span>'+n[2]+'</span></div></div>'}).join(''))}
+
+var CK={a:'run',d:45};
+function updDur(){var o=$('durv');if(!o)return;var a=CK.a;var d=CK.d;if(a==='run'||a==='bike'){o.textContent=(d/(a==='run'?5.2:2.4)).toFixed(1).replace('.',',')+' km · '+d+' min'}else if(a==='sleep'){o.textContent=(Math.floor(d/60)+5)+'h'+String(d%60).padStart(2,'0')}else o.textContent=d+' min'}
+function showCheckin(){CK={a:'run',d:45};var opts=['run','yoga','gym','surf','golf','pilates','fight','bike','tennis','sleep','meal'];
+ openSheet('Novo check-in','<button class="dev" data-act="qr" style="width:100%;margin:0 0 14px;text-align:left"><span style="width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center">'+ic('qr',22,2)+'</span><div class="t"><b>Escanear QR Code do parceiro</b><span>Na academia, estúdio ou restaurante Viv · +30 pontos</span></div>'+ic('right',18,2.2)+'</button><div class="acts6">'+opts.map(function(k){var x=ACT[k];return '<button class="act'+(k===CK.a?' on':'')+'" data-act="pick" data-a="'+k+'">'+ic(x.ic,24,2)+x.t+'</button>'}).join('')+'</div><div class="field" id="durw"><label for="dur">Duração · <span id="durv"></span></label><input type="range" id="dur" min="10" max="180" step="5" value="45"></div><div class="field"><label for="captxt">Legenda</label><textarea id="captxt" rows="2" maxlength="220" placeholder="Como foi o treino?"></textarea></div><div class="dev">'+ic('watch',22,2)+'<div class="t"><b>'+(S.devices.watch?'Apple Watch':'Sem aparelho')+'</b><span>'+(S.devices.watch?'Dados importados automaticamente':'Conecte um aparelho no seu perfil')+'</span></div>'+(S.devices.watch?'<span class="chip" style="color:#1F6F4A;background:#EAF4EE">'+ic('check',12,3)+'Ok</span>':'')+'</div>','<div class="pad" style="padding-bottom:12px"><button class="bigbtn btn grad" data-act="post">Publicar check-in · +50 pontos</button></div>');updDur()}
+function publish(){var a=CK.a,d=CK.d,x=ACT[a];var cap=($('captxt')&&$('captxt').value||'').trim();var p={id:'m'+Date.now(),u:'me',a:a,seed:Math.random()*6,title:x.t,pl:S.devices.watch&&a!=='meal'?'Check-in · Apple Watch':'Check-in',t:'agora',lk:0,cm:0,cap:cap||'Check-in do Desafio Viv feito!',pts:50,src:S.devices.watch&&a!=='meal'?'Apple Watch':''};
+ if(a==='run'||a==='bike'){var km=(d/(a==='run'?5.2:2.4));p.stats=[[km.toFixed(1).replace('.',','),'km'],[d+':00','tempo'],[Math.round(d*(a==='run'?11:8))+'','kcal']]}
+ else if(a==='sleep'){p.big=(Math.floor(d/60)+5)+'h'+String(d%60).padStart(2,'0');p.pct=.86;p.stats=[];p.src='Oura'}
+ else if(a==='meal'){p.title='Refeição saudável';p.mac=[['Proteína','30 g',75,'#B83A7A'],['Carboidrato','40 g',55,'#E9806E'],['Gordura boa','10 g',30,'#3F7F4F'],['Água','500 ml',50,'#2E9CB8']]}
+ else p.stats=[[d+'','min'],[Math.round(d*6.5)+'','kcal'],[d>70?'Alta':'Média','intensidade']];
+ S.mine.unshift(p);S.points+=50;if(!S.doneToday){S.doneToday=true;S.day=Math.min(30,S.day+1)}save();closeSheet();tab='home';window.__newId=p.id;render();window.scrollTo({top:0,behavior:'smooth'});confetti();setTimeout(function(){toast(ic('spark',18,2.2)+'+50 pontos · Dia '+S.day+' do desafio concluído')},250);
+ setTimeout(function(){S.liked; p.lk=0;var fake=[3,9,17];fake.forEach(function(n,i){setTimeout(function(){p.lk=n;var l=$('lk-'+p.id);if(l)l.textContent=fmt(n+(S.liked[p.id]?1:0))+' curtidas';save();if(i===0)toast(av(U.ana,24)+'<span>analima curtiu seu check-in</span>')},(i+1)*2200)})},600)}
+
+/* ---------- welcome ---------- */
+function welcome(){var w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="lg">'+appIcon(96)+'<h1>Bem-vindo ao Viv</h1><p>O lugar do mundo wellness.<br>Treine, compartilhe e ganhe.</p></div><form id="wf"><input type="text" id="wn" placeholder="Como você quer ser chamado?" aria-label="Seu nome" autocomplete="name" maxlength="40" required><button type="submit">Entrar</button><p style="font-size:12px;opacity:.8;margin-top:12px">Versão de demonstração</p></form>';document.body.appendChild(w);
+ $('wf').addEventListener('submit',function(e){e.preventDefault();var n=$('wn').value.trim();if(!n)return;S=fresh(n);save();w.style.transition='opacity .4s';w.style.opacity='0';setTimeout(function(){w.remove()},400);render()})}
+
+if(S&&S.me){render()}else{S=fresh('Você');render();welcome()}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+})();
+</script>
+</body>
+</html>
