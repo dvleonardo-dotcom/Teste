@@ -623,7 +623,7 @@ function postHTML(p,isNew){
 function topbar(){
  var t=$('topbar');t.className='topbar'+(tab==='home'&&!sub?'':' line');
  if(sub){t.innerHTML='<button class="iconbtn" data-act="back" aria-label="Voltar">'+ic('chev',26,2.2)+'</button><h1 style="font-size:17px;text-align:center;flex:1">'+esc(sub.n==='sport'&&SPK[sub.arg]?SPK[sub.arg][1]:sub.n==='partner'&&sub.arg&&SPK[sub.arg]?'Parceiro · '+SPK[sub.arg][1]:SUBT[sub.n]||'')+'</h1><span style="width:44px"></span>';return}
- if(tab==='home'){t.innerHTML='<button class="brand" data-act="gohome" aria-label="Viv, voltar ao início">'+appIcon(34,1)+logo(22)+'</button><div style="display:flex"><button class="iconbtn" data-act="notifs" aria-label="Notificações">'+ic('bell',25)+(S.notifs?'<span class="dot"></span>':'')+'</button><button class="iconbtn" data-act="dms" aria-label="Mensagens">'+ic('dm',24)+'</button></div>'}
+ if(tab==='home'){t.innerHTML='<button class="brand" data-act="gohome" aria-label="Viv, voltar ao início">'+appIcon(44,1)+'</button><div style="display:flex"><button class="iconbtn" data-act="notifs" aria-label="Notificações">'+ic('bell',25)+(S.notifs?'<span class="dot"></span>':'')+'</button><button class="iconbtn" data-act="dms" aria-label="Mensagens">'+ic('dm',24)+'</button></div>'}
  else if(tab==='explore'){t.innerHTML='<h1>Explorar</h1><button class="iconbtn" data-act="notifs" aria-label="Notificações">'+ic('bell',25)+(S.notifs?'<span class="dot"></span>':'')+'</button>'}
  else if(tab==='challenges'){t.innerHTML='<h1>Desafios</h1><span class="chip">'+ic('spark',14,2.2)+fmt(S.points)+' pts</span>'}
  else if(tab==='profile'){t.innerHTML='<h1>'+esc(S.me.h)+'</h1><button class="iconbtn" data-act="settings" aria-label="Configurações">'+ic('gear',24)+'</button>'}
