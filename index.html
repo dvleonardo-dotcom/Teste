@@ -402,6 +402,13 @@ body{background:radial-gradient(120% 60% at 100% -10%,rgba(255,120,90,.13),trans
 .rg{animation:ringf 1.6s cubic-bezier(.2,.8,.2,1) .2s forwards}
 @keyframes ringf{to{stroke-dashoffset:var(--off)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.mini{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 14px;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}.mini::-webkit-scrollbar{display:none}
+.mc{flex:0 0 158px;height:132px;border-radius:20px;padding:12px 13px;background:#fff;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;scroll-snap-align:start;color:#1C1622;overflow:hidden}
+.mc.dark{background:radial-gradient(120% 120% at 100% 0%,#3A1E6B,#14101E 60%);color:#fff;border:0}
+.mk{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFB020;margin-bottom:6px}
+.mt{font-weight:700;font-size:15px;line-height:1.2;margin-top:2px}.ms{font-size:12px;color:#6E6475;margin-top:4px;line-height:1.35}
+.mf{margin-top:auto;font-size:12px;font-weight:700}
+.me{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:auto}.me button{font-size:19px;background:rgba(255,255,255,.7);border-radius:10px;padding:3px 0}
 </style>
 </head>
 <body>
@@ -639,11 +646,14 @@ function vHome(){
  var st=[['me','Seu story'],['ana'],['bia'],['grp','Beach Tennis'],['diego'],['rafa'],['helena'],['fe'],['bruno'],['grp2','Futebol 5ª'],['lucas'],['camila']];
  var s='<div class="stories">'+st.map(function(x,i){if(x[0]==='me')return '<button class="story" data-act="checkin"><div class="ring seen" style="position:relative"><div>'+av(S.me,56)+'</div><span style="position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:11px;background:#B83A7A;color:#fff;border:2.5px solid #FBF8F6;display:flex;align-items:center;justify-content:center">'+ic('plus',12,3)+'</span></div><span class="n">'+x[1]+'</span></button>';if(x[0]==='grp'||x[0]==='grp2'){var g=x[0]==='grp'?{n:'Beach Tennis',c:11,b:1}:{n:'Futebol 5ª',c:7,b:1};return '<button class="story" data-act="tribe" data-name="'+esc(x[1])+'"><div class="ring"><div style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,'+AVG[g.c][0]+','+AVG[g.c][1]+');color:#fff">'+ic(x[0]==='grp'?'racket':'ball',28,2)+'</div></div><span class="n">'+x[1]+'</span></button>'}var u=U[x[0]];return '<button class="story" data-act="story" data-u="'+x[0]+'"><div class="ring'+(i>6?' seen':'')+'"><div>'+av(u,56)+'</div></div><span class="n">'+esc(u.h)+'</span></button>'}).join('')+'</div>';
  var first=esc(S.me.n.split(' ')[0]);
- s+='<button class="banner" data-go="retro" style="background:linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54);color:#fff">'+ic('spark',30,1.8)+'<div class="t"><b>Sua Retrospectiva 2026 chegou</b><span>Veja seu ano no Viv e compartilhe</span></div>'+ic('right',20,2.2)+'</button>';
- s+='<button class="banner" data-go="assist" style="background:#fff;border:1px solid var(--line)"><span style="width:44px;height:44px;border-radius:14px;background:#1C1622;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+ic('bot',24,2)+'</span><div class="t"><b>Bom dia, '+first+'</b><span style="color:#6E6475">Recuperação 84%. Hoje: treino de força, 45 min.</span></div>'+ic('right',20,2.2)+'</button>';
- s+=todayCard();
- if(!S.moodSet)s+=moodStrip();
- s+='<button class="banner" data-go="partner" data-arg="beach" style="background:#fff;border:1px solid var(--line)">'+av(U.nina,44)+'<div class="t"><b>Parceiro de treino</b><span style="color:#6E6475">Nina joga beach tennis no seu nível · sáb 8h · 97% de afinidade</span></div>'+ic('right',20,2.2)+'</button>';
+ var rings='<svg viewBox="0 0 110 110" width="58" height="58" style="transform:rotate(-90deg)">'+[[46,'#FF4F6D',.78],[35,'#B8F23A',.66],[24,'#3FD5E8',.92]].map(function(r){var c=2*Math.PI*r[0];return '<circle cx="55" cy="55" r="'+r[0]+'" fill="none" stroke="'+r[1]+'" stroke-opacity=".2" stroke-width="10"/><circle cx="55" cy="55" r="'+r[0]+'" fill="none" stroke="'+r[1]+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-r[2])).toFixed(1)+'"/>'}).join('')+'</svg>';
+ s+='<div class="mini">';
+ s+='<button class="mc dark" data-go="assist"><div class="mk">Seu dia</div><div style="display:flex;align-items:center;gap:10px">'+rings+'<div style="font-size:12px;line-height:1.35;opacity:.85">620 kcal<br>30/45 min<br>7h40 sono</div></div><div class="mf">🔥 '+S.day+' dias seguidos</div></button>';
+ s+='<button class="mc" data-go="assist"><div class="mk" style="color:#B83A7A">Bom dia, '+first+'</div><div class="mt">Treino de força hoje</div><div class="ms">45 min · recuperação 84%</div><div class="mf" style="color:#1C1622">Ver plano →</div></button>';
+ if(!S.moodSet)s+='<div class="mc" style="background:linear-gradient(135deg,#FFF4E8,#F6E9FF)"><div class="mk" style="color:#8A5A00">Como você está?</div><div class="ms" style="margin-top:0">Toque no seu humor de hoje</div><div class="me">'+MOODS.map(function(m,i){return '<button data-act="mood" data-v="'+i+'">'+m+'</button>'}).join('')+'</div></div>';
+ s+='<button class="mc" data-go="partner" data-arg="beach"><div class="mk" style="color:#0E8F6A">Parceiro de treino</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px">'+av(U.nina,34)+'<div class="mt" style="margin:0">Nina</div></div><div class="ms">Beach tennis · sáb 8h<br>97% de afinidade</div></button>';
+ s+='<button class="mc" data-go="retro" style="background:linear-gradient(45deg,#E9806E,#B83A7A 55%,#3B1E54);color:#fff"><div class="mk" style="color:#FFD9A0">Novo</div><div class="mt" style="color:#fff">Retrospectiva 2026</div><div class="ms" style="color:rgba(255,255,255,.8)">Seu ano no Viv</div><div class="mf">Ver agora →</div></button>';
+ s+='</div>';
  var feed=posts().map(function(p){return postHTML(p,p.id===window.__newId)}).join('');window.__newId=null;
  return s+feed+'<div class="empty small">Você está em dia. Que tal um check-in?</div>';
 }
