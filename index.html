@@ -739,7 +739,7 @@ function welcome(){var w=document.createElement('div');w.className='welcome';w.i
  $('wf').addEventListener('submit',function(e){e.preventDefault();var n=$('wn').value.trim();if(!n)return;S=fresh(n);save();w.style.transition='opacity .4s';w.style.opacity='0';setTimeout(function(){w.remove()},400);render()})}
 
 if(S&&S.me){render()}else{S=fresh('Você');render();welcome()}
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{var hadC=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update()})}).catch(function(){})}catch(e){}}
 })();
 </script>
 </body>
