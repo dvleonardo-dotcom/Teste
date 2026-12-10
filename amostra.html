@@ -534,7 +534,7 @@ var U={
  atlas:{n:'Atlas Wear',h:'atlaswear',c:11,v:1,b:1,r:'Marca parceira'}
 };
 function initials(n){var p=String(n).replace(/^(Dr|Dra)\.\s*/,'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')}
-function av(u,s){if(u.ph)return '<img class="av" src="'+u.ph+'" alt="" style="width:'+s+'px;height:'+s+'px;object-fit:cover;background:#eee">';var g=AVG[u.c%AVG.length];var fs=Math.round(s*.38);if(u.b){return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px;border-radius:'+Math.round(s*.3)+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}
+function av(u,s){if(!u.ph&&typeof S!=='undefined'&&S&&u===S.me&&isLeo())u={n:u.n,c:u.c,ph:'fotos/leo-avatar.jpg'};if(u.ph)return '<img class="av" src="'+u.ph+'" alt="" style="width:'+s+'px;height:'+s+'px;object-fit:cover;background:#eee">';var g=AVG[u.c%AVG.length];var fs=Math.round(s*.38);if(u.b){return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px;border-radius:'+Math.round(s*.3)+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}
 
 /* ---------- activity media ---------- */
 var ACT={
@@ -658,7 +658,7 @@ var ORDER=['p11','l1','p2','p12','p3','p1','p13','p5','f1','p14','p4','p15','p6'
 var SEEDO=ORDER.map(function(id){for(var i=0;i<SEED.length;i++)if(SEED[i].id===id)return SEED[i]}).filter(Boolean);
 function notHid(p){return !(S.hid&&S.hid[p.id])}
 function posts(){return S.mine.concat(SEEDO).filter(notHid)}
-function isLeo(){return !!(S&&S.me&&/^leo(\b|\.|$)/i.test(String(S.me.h||'')))}
+function isLeo(){return !!(S&&S.me&&(/^leo(nardo)?(\b|[._-]|$)/i.test(String(S.me.h||''))||/^leo(nardo)?\b/i.test(String(S.me.n||''))))}
 function userOf(p){return p.u==='me'||(p.u==='leo'&&isLeo())?S.me:U[p.u]}
 function postHTML(p,isNew){
  var u=userOf(p);var liked=!!S.liked[p.id];var lk=(p.lk||0)+(liked?1:0);var cm=(p.cm||0)+((S.extraCm[p.id]||[]).length);
