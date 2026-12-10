@@ -109,6 +109,7 @@ img.av{display:block}
 .week div.t{border:2px dashed rgba(255,255,255,.8);background:none}
 .rank{width:26px;font-weight:700;color:var(--muted);text-align:center}
 .rank.g{color:var(--berry)}
+.fdr{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px 6px 10px;border-radius:999px;background:linear-gradient(135deg,#15111A,#2B2233 60%,#15111A);border:1px solid rgba(226,194,117,.75);box-shadow:0 2px 10px rgba(28,22,34,.28),inset 0 1px 0 rgba(255,255,255,.08)}.fdr span{background:linear-gradient(90deg,#F6E3A8,#D4AF5A 45%,#F6E3A8);-webkit-background-clip:text;background-clip:text;color:transparent}.fdr svg{color:#E2C275}.fdr.sm{font-size:8.5px;letter-spacing:.12em;padding:3px 7px 3px 6px;gap:4px;box-shadow:none;vertical-align:middle;margin-left:6px}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:5px 10px}
 .prize{flex:0 0 150px;border-radius:18px;padding:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
 .prize .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
@@ -533,7 +534,7 @@ var U={
  atlas:{n:'Atlas Wear',h:'atlaswear',c:11,v:1,b:1,r:'Marca parceira'}
 };
 function initials(n){var p=String(n).replace(/^(Dr|Dra)\.\s*/,'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')}
-function av(u,s){if(u.ph)return '<img class="av" src="'+u.ph+'" alt="" style="width:'+s+'px;height:'+s+'px;object-fit:cover;background:#eee">';var g=AVG[u.c%AVG.length];var fs=Math.round(s*.38);if(u.b){return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px;border-radius:'+Math.round(s*.3)+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}
+function av(u,s){if(!u.ph&&typeof S!=='undefined'&&S&&u===S.me&&isLeo())u={n:u.n,c:u.c,ph:'fotos/leo-avatar.jpg'};if(u.ph)return '<img class="av" src="'+u.ph+'" alt="" style="width:'+s+'px;height:'+s+'px;object-fit:cover;background:#eee">';var g=AVG[u.c%AVG.length];var fs=Math.round(s*.38);if(u.b){return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px;border-radius:'+Math.round(s*.3)+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}return '<div class="av" style="width:'+s+'px;height:'+s+'px;background:linear-gradient(135deg,'+g[0]+','+g[1]+');font-size:'+fs+'px">'+esc(initials(u.n)).toUpperCase()+'</div>'}
 
 /* ---------- activity media ---------- */
 var ACT={
@@ -655,8 +656,9 @@ var tab='home';
 /* ---------- rendering ---------- */
 var ORDER=['p11','l1','p2','p12','p3','p1','p13','p5','f1','p14','p4','p15','p6','l3','p16','p7','p17','p9','p18','p8','p19','p10','p20'];
 var SEEDO=ORDER.map(function(id){for(var i=0;i<SEED.length;i++)if(SEED[i].id===id)return SEED[i]}).filter(Boolean);
-function posts(){return S.mine.concat(SEEDO)}
-function isLeo(){return !!(S&&S.me&&/^leo(\b|\.|$)/i.test(String(S.me.h||'')))}
+function notHid(p){return !(S.hid&&S.hid[p.id])}
+function posts(){return S.mine.concat(SEEDO).filter(notHid)}
+function isLeo(){return !!(S&&S.me&&(/^leo(nardo)?(\b|[._-]|$)/i.test(String(S.me.h||''))||/^leo(nardo)?\b/i.test(String(S.me.n||''))))}
 function userOf(p){return p.u==='me'||(p.u==='leo'&&isLeo())?S.me:U[p.u]}
 function postHTML(p,isNew){
  var u=userOf(p);var liked=!!S.liked[p.id];var lk=(p.lk||0)+(liked?1:0);var cm=(p.cm||0)+((S.extraCm[p.id]||[]).length);
@@ -739,11 +741,11 @@ function vChallenges(){
 }
 var PRIZES=[{t:'Pote de proteína',d:'Para quem completar os 30 dias',ic:'gift',bg:'linear-gradient(135deg,#E9806E,#B83A7A)'},{t:'Consulta com nutrólogo',d:'Top 10 do ranking geral',ic:'med',bg:'linear-gradient(135deg,#2F7D6D,#1F4E5F)'},{t:'Kit pós-treino',d:'Toda semana, 20 sorteados',ic:'leaf',bg:'linear-gradient(135deg,#3F7F4F,#1F5B3A)'},{t:'Camarote VIP',d:'Experiência no automobilismo para o 1º lugar',ic:'car',bg:'linear-gradient(135deg,#1C1622,#7A3E9D)'},{t:'Convite exclusivo',d:'Evento fechado com as marcas',ic:'spark',bg:'linear-gradient(135deg,#C04D8E,#6B4BC9)'}];
 var CH=[{id:'recomp',t:'Recomposição 90 dias',d:'-3% de gordura · prêmio: consulta com nutricionista',ic:'body',c:3},{id:'r7',t:'Relâmpago 7 dias',d:'Uma meta simples por dia · 1.842 pessoas',ic:'fire',c:0},{id:'duo',t:'Dupla: 20 treinos a dois',d:'Qualquer esporte, com um parceiro de treino',ic:'users',c:4},{id:'forca',t:'12 treinos de força em 30 dias',d:'Musculação, crossfit ou funcional · 2.310 pessoas',ic:'dumbbell',c:1},{id:'beachrk',t:'Ranking de beach tennis',d:'Arenas parceiras · prêmio: raquete nova',ic:'racket',c:11},{id:'golft',t:'Torneio mensal de golfe',d:'Stableford · clubes parceiros',ic:'flag',c:7},{id:'swim10',t:'10 km de natação no mês',d:'Piscina ou mar aberto · 640 pessoas',ic:'swim',c:8},{id:'sleep',t:'Durma 7h por 14 noites',d:'Com Oura ou Apple Watch',ic:'moon',c:9},{id:'agua',t:'2 litros de água por dia',d:'21 dias · prêmio da Pulse Nutrition',ic:'leaf',c:8}];
-function profGrid(){return isLeo()?S.mine.concat(LEO):S.mine.concat(SEED.filter(function(p){return p.u!=='me'&&p.u!=='leo'&&!p.spons&&p.a!=='tip'&&p.a!=='promo'})).slice(0,15)}
+function profGrid(){return (isLeo()?S.mine.concat(LEO):S.mine.concat(SEED.filter(function(p){return p.u!=='me'&&p.u!=='leo'&&!p.spons&&p.a!=='tip'&&p.a!=='promo'})).slice(0,15)).filter(notHid)}
 function vProfile(){
  var mine=S.mine.length;var score=742+Math.min(S.mine.length*12,200);
  var dash=(2*Math.PI*34);var off=dash*(1-score/1000);
- var h='<div class="prof fadein"><div class="hd"><div style="border-radius:50%;padding:3px;background:var(--grad)"><div style="border-radius:50%;border:3px solid #FBF8F6">'+av(S.me,80)+'</div></div><div class="st"><div><b>'+(18+mine)+'</b><span>posts</span></div><div><b>1.284</b><span>seguidores</span></div><div><b>312</b><span>seguindo</span></div></div></div><div class="bio"><b>'+esc(S.me.n)+'</b><div class="tags"><span class="chip" style="background:#FBEFF4;color:#A8336C">'+ic('spark',12,2.4)+'Fundador Viv</span><button class="chip" data-go="medals" style="background:linear-gradient(135deg,'+LEVELS[lvl()][2][0]+','+LEVELS[lvl()][2][1]+');color:#fff">'+ic('crown',12,2.4)+'Nível '+LEVELS[lvl()][0]+'</button><span class="chip">Musculação</span><span class="chip">Beach tennis</span><span class="chip">Golfe</span></div></div></div>';
+ var h='<div class="prof fadein"><div class="hd"><div style="border-radius:50%;padding:3px;background:var(--grad)"><div style="border-radius:50%;border:3px solid #FBF8F6">'+av(S.me,80)+'</div></div><div class="st"><div><b>'+(18+mine)+'</b><span>posts</span></div><div><b>1.284</b><span>seguidores</span></div><div><b>312</b><span>seguindo</span></div></div></div><div class="bio"><b>'+esc(S.me.n)+'</b><div class="tags"><span class="fdr">'+ic('crown',13,2.2)+'<span>Fundador Viv</span></span><button class="chip" data-go="medals" style="background:linear-gradient(135deg,'+LEVELS[lvl()][2][0]+','+LEVELS[lvl()][2][1]+');color:#fff">'+ic('crown',12,2.4)+'Nível '+LEVELS[lvl()][0]+'</button><span class="chip">Musculação</span><span class="chip">Beach tennis</span><span class="chip">Golfe</span></div></div></div>';
  var pt=S.ptab||'posts';
  h+='<div class="ptabs">'+[['posts','photo','Posts'],['conq','medal','Conquistas'],['saude','lock','Minha saúde']].map(function(t){return '<button class="'+(pt===t[0]?'on':'')+'" data-act="ptab" data-t="'+t[0]+'">'+ic(t[1],20,2)+'<span>'+t[2]+'</span></button>'}).join('')+'</div>';
  if(pt==='posts'){var grid=profGrid();
@@ -1039,7 +1041,9 @@ document.addEventListener('click',function(e){
  if(act==='like')like(id);
  else if(act==='save'){S.saved[id]=!S.saved[id];save();render();if(S.saved[id])toast(ic('save',18,2)+'Salvo na sua coleção')}
  else if(act==='share')toast(ic('send',18,2)+'Link copiado para compartilhar');
- else if(act==='more')openSheet('Opções','<div class="list" style="border-radius:14px;border:1px solid var(--line)"><button class="row" style="width:100%" data-act="share"><div class="t"><b>Compartilhar</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b>Seguir</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b style="color:#C0392B">Denunciar</b></div></button></div>');
+ else if(act==='more'){var pid=a.getAttribute('data-id'),pp=findPost(pid);if(pp&&userOf(pp)===S.me)openSheet('Opções','<div class="list" style="border-radius:14px;border:1px solid var(--line)"><button class="row" style="width:100%" data-act="share"><div class="t"><b>Compartilhar</b></div></button><button class="row" style="width:100%" data-act="pdel" data-id="'+esc(pid)+'"><div class="t"><b style="color:#C0392B">Apagar post</b></div></button></div>');else openSheet('Opções','<div class="list" style="border-radius:14px;border:1px solid var(--line)"><button class="row" style="width:100%" data-act="share"><div class="t"><b>Compartilhar</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b>Seguir</b></div></button><button class="row" style="width:100%" data-act="close"><div class="t"><b style="color:#C0392B">Denunciar</b></div></button></div>')}
+ else if(act==='pdel'){openSheet('Apagar post?','<p style="margin:0 0 16px;color:#6E6475;line-height:1.45">Tem certeza? O post sai do seu perfil e do feed. Essa ação não pode ser desfeita.</p><button class="bigbtn btn" style="background:#C0392B;color:#fff" data-act="pdelok" data-id="'+esc(a.getAttribute('data-id'))+'">Apagar</button><button class="bigbtn btn gh" style="margin-top:10px" data-act="close">Cancelar</button>')}
+ else if(act==='pdelok'){var did=a.getAttribute('data-id');var k=S.mine.findIndex(function(x){return x.id===did});if(k>=0)S.mine.splice(k,1);else{S.hid=S.hid||{};S.hid[did]=1}save();closeSheet();render();toast('Post apagado')}
  else if(act==='close')closeSheet();
  else if(act==='comments')showComments(id);
  else if(act==='checkin')showCheckin();
