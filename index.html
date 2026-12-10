@@ -75,7 +75,7 @@ img.av{display:block}
 .search input{border:0;background:none;outline:none;flex:1;font-size:15px;color:var(--ink)}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 16px}
 .cat{border-radius:16px;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;font-weight:600;font-size:12.5px;position:relative;overflow:hidden}
-.cat svg{position:absolute;top:9px;left:9px;opacity:.95}
+.cat svg{position:absolute;top:9px;left:9px;opacity:.95;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.cat span{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .hscroll::-webkit-scrollbar{display:none}
 .ev{flex:0 0 78%;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
@@ -572,7 +572,8 @@ function scat(k){for(var i=0;i<SCAT.length;i++)if(SCAT[i][0]===k)return SCAT[i];
 SP.forEach(function(x){var c=scat(x[2]);if(!ACT[x[0]])ACT[x[0]]={t:x[1],ic:x[3],g:c[2],u:x[4]};else{ACT[x[0]].t=x[1];ACT[x[0]].u=x[4]}});
 ACT.run.t='Corrida';ACT.fight.t='Jiu-jítsu';
 var TOPSP=['gym','run','beach','tennis','soccer','golf','swim','fight','yoga','bike','volley','cross'];
-function spTile(k,cls){var x=SPK[k]||[k,ACT[k].t,'fit',ACT[k].ic];var g=scat(x[2])[2];return '<button class="'+(cls||'cat')+'" data-act="sport" data-k="'+k+'" data-name="'+esc(x[1])+'" style="background:linear-gradient(150deg,'+g[0]+','+g[1]+')">'+ic(x[3],24,2)+'<span>'+esc(x[1])+'</span></button>'}
+var SPH='basket,boxe,fight,golf,gym,kart,padel,pilates,polo,run,skydive,soccer,surf,swim,volley,yoga'.split(',');
+function spTile(k,cls){var x=SPK[k]||[k,ACT[k].t,'fit',ACT[k].ic];var g=scat(x[2])[2];var bg=SPH.indexOf(k)>=0?'linear-gradient(180deg,rgba(20,12,28,0) 35%,rgba(20,12,28,.62)),linear-gradient(150deg,'+g[0]+'8C,'+g[1]+'73),url(fotos/sp/'+k+'.jpg) center/cover':'linear-gradient(150deg,'+g[0]+','+g[1]+')';return '<button class="'+(cls||'cat')+'" data-act="sport" data-k="'+k+'" data-name="'+esc(x[1])+'" style="background:'+bg+'">'+ic(x[3],24,2)+'<span>'+esc(x[1])+'</span></button>'}
 function stHash(k){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%9973;return h}
 function spStats(a,d){var u=(ACT[a]||{}).u;var kc=Math.round(d*7);
  if(u==='km'){var pace={run:5.2,marathon:5.6,trail:7,walk:11,bike:2.4,mtb:3.4,rally:1.2,sup:9,rowing:6,canoe:7,hike:14}[a]||5;var km=d/pace;return [[km.toFixed(1).replace('.',','),'km'],[d+':00','tempo'],[kc+'','kcal']]}
